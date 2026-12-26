@@ -224,6 +224,29 @@ export const App: React.FC = () => {
   // Keep previous simulation visible while recomputing
   const currentSim = simulation || previousSimulation.current;
 
+  // Derive selected zone status for citizen advisory highlight (read-only)
+  const selectedZoneStatus =
+    currentSim?.cascade.zones.find((z) => z.id === selectedZone)?.status ?? 'OK';
+
+  // Faint severity tint + 3px left bar for hero block
+  const riskLevelLower = (currentSim?.risk?.level || 'Low').toLowerCase();
+  const heroColor =
+    riskLevelLower === 'severe'
+      ? 'var(--color-severe)'
+      : riskLevelLower === 'high'
+      ? 'var(--color-high)'
+      : riskLevelLower === 'moderate'
+      ? 'var(--color-moderate)'
+      : 'var(--color-low)';
+  const heroBg =
+    riskLevelLower === 'severe'
+      ? 'var(--color-severe-soft)'
+      : riskLevelLower === 'high'
+      ? 'var(--color-high-soft)'
+      : riskLevelLower === 'moderate'
+      ? 'var(--color-moderate-soft)'
+      : 'var(--color-low-soft)';
+
   return (
     <div className="fixed inset-0 h-full w-full flex flex-col bg-[var(--color-bg)] text-[var(--color-ink)] overflow-hidden font-sans">
       {/* ── Header (52px, neutral dark bar with hairline divider) ───────── */}
@@ -348,30 +371,37 @@ export const App: React.FC = () => {
         {/* Column 2: Centre Map (Flexible) */}
         <MapView region={region} simulation={currentSim} />
 
-        {/* Column 3: Right Panel (~420px, single clean white surface) */}
-        <aside className="w-[420px] min-w-[420px] max-w-[420px] h-full bg-[var(--color-surface)] border-l border-[var(--color-divider)] flex flex-col shrink-0 px-6 pt-6 pb-4 overflow-hidden select-none">
-          {/* Threat Hero + Single Comparison Bar */}
-          <div className="space-y-4 pb-6 border-b border-[var(--color-divider)] shrink-0">
+        {/* Column 3: Right Panel (~420px, single clean surface) */}
+        <aside className="w-[420px] min-w-[420px] max-w-[420px] h-full bg-[var(--color-surface)] border-l border-[var(--color-divider)] flex flex-col shrink-0 px-6 pt-5 pb-4 overflow-hidden select-none">
+          {/* Hero block: 8% severity tint + 3px left accent bar */}
+          <div
+            className="space-y-3 rounded-r-[8px] px-4 py-3.5 shrink-0"
+            style={{
+              backgroundColor: heroBg,
+              borderLeft: `3px solid ${heroColor}`,
+            }}
+          >
             <ThreatGauge risk={currentSim?.risk} />
             <CompareBar risk={currentSim?.risk} />
           </div>
 
-          {/* Plain row of four metrics */}
-          <div className="py-6 border-b border-[var(--color-divider)] shrink-0">
+          {/* Impact row */}
+          <div className="py-5 border-b border-[var(--color-divider)] shrink-0">
             <MetricCards simulation={currentSim || undefined} />
           </div>
 
           {/* Plan panel fills remaining height with internal scroll */}
-          <div className="flex-1 min-h-0 pt-6 flex flex-col overflow-hidden">
+          <div className="flex-1 min-h-0 pt-5 flex flex-col overflow-hidden">
             <PlanPanel
               plan={plan || previousPlan.current}
               loading={planLoading || simLoading}
               mode={mode}
               error={planError}
+              zoneStatus={selectedZoneStatus}
             />
           </div>
 
-          {/* Disclaimer at bottom of right panel (no footer strip) */}
+          {/* Disclaimer at bottom of right panel */}
           <p className="pt-3 mt-2 border-t border-[var(--color-divider)] text-[12px] text-[var(--color-ink-secondary)] leading-snug shrink-0">
             Simulation on a cached Mumbai network. Parameters are scenario assumptions.
           </p>

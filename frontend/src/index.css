@@ -23,28 +23,58 @@
   --color-ink-secondary: #8E8E93;
   --color-ink-tertiary: #636366;
 
+  /* Semantic palette + 14% tints */
+  --color-blue: #0A84FF;
+  --color-blue-tint: rgba(10, 132, 255, 0.14);
+
+  --color-teal: #40C8E0;
+  --color-teal-tint: rgba(64, 200, 224, 0.14);
+
+  --color-indigo: #5E5CE6;
+  --color-indigo-tint: rgba(94, 92, 230, 0.14);
+
+  --color-orange: #FF9F0A;
+  --color-orange-tint: rgba(255, 159, 10, 0.14);
+
+  --color-red: #FF453A;
+  --color-red-tint: rgba(255, 69, 58, 0.14);
+
+  --color-green: #30D158;
+  --color-green-tint: rgba(48, 209, 88, 0.14);
+
+  --color-purple: #BF5AF2;
+  --color-purple-tint: rgba(191, 90, 242, 0.14);
+
+  /* Neutral monitor category (grey-green) */
+  --color-monitor: #7E9A8A;
+  --color-monitor-tint: rgba(126, 154, 138, 0.14);
+
   /* Accent */
-  --color-accent: #0A84FF;
-  --color-accent-tint: rgba(10, 132, 255, 0.16);
+  --color-accent: var(--color-blue);
+  --color-accent-tint: rgba(10, 132, 255, 0.14);
   --color-accent-ring: rgba(10, 132, 255, 0.4);
 
-  /* Severity (badge tints at 16% opacity) */
-  --color-low: #30D158;
-  --color-low-tint: rgba(48, 209, 88, 0.16);
+  /* Severity (badge tints at 14%, faint hero bg at 8%) */
+  --color-low: var(--color-green);
+  --color-low-tint: rgba(48, 209, 88, 0.14);
+  --color-low-soft: rgba(48, 209, 88, 0.08);
 
-  --color-moderate: #FF9F0A;
-  --color-moderate-tint: rgba(255, 159, 10, 0.16);
+  --color-moderate: var(--color-orange);
+  --color-moderate-tint: rgba(255, 159, 10, 0.14);
+  --color-moderate-soft: rgba(255, 159, 10, 0.08);
 
   --color-high: #FF6A00;
-  --color-high-tint: rgba(255, 106, 0, 0.16);
+  --color-high-tint: rgba(255, 106, 0, 0.14);
+  --color-high-soft: rgba(255, 106, 0, 0.08);
 
-  --color-severe: #FF453A;
-  --color-severe-tint: rgba(255, 69, 58, 0.16);
+  --color-severe: var(--color-red);
+  --color-severe-tint: rgba(255, 69, 58, 0.14);
+  --color-severe-soft: rgba(255, 69, 58, 0.08);
 
   /* Map overlays */
-  --color-map-closed: #FF453A;
-  --color-map-flood: #0A84FF;
-  --color-map-reroute: #30D158;
+  --color-map-closed: var(--color-red);
+  --color-map-flood: var(--color-blue);
+  --color-map-reroute: var(--color-green);
 }
 
 *, *::before, *::after {

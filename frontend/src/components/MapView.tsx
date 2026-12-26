@@ -460,23 +460,30 @@ export const MapView: React.FC<MapViewProps> = ({ region, simulation }) => {
         <span className="flex items-center gap-1.5 whitespace-nowrap">
           <span
             className="w-3 h-[3px] rounded-full shrink-0"
-            style={{ backgroundColor: 'var(--color-map-closed)' }}
+            style={{ backgroundColor: 'var(--color-red)' }}
           />
           Closed road
         </span>
         <span className="flex items-center gap-1.5 whitespace-nowrap">
           <span
             className="w-2.5 h-2.5 rounded-full shrink-0"
-            style={{ backgroundColor: 'var(--color-severe)' }}
+            style={{ backgroundColor: 'var(--color-red)' }}
           />
           Isolated hospital
         </span>
         <span className="flex items-center gap-1.5 whitespace-nowrap">
           <span
             className="w-3 h-[3px] rounded-full shrink-0"
-            style={{ backgroundColor: 'var(--color-map-reroute)' }}
+            style={{ backgroundColor: 'var(--color-green)' }}
           />
           Safe route
+        </span>
+        <span className="flex items-center gap-1.5 whitespace-nowrap">
+          <span
+            className="w-2.5 h-2.5 rounded-full shrink-0"
+            style={{ backgroundColor: 'var(--color-blue)' }}
+          />
+          Flooded area
         </span>
       </div>
     </div>
