@@ -5,37 +5,47 @@
 @tailwind utilities;
 
 :root {
-  /* Surfaces & structure */
-  --color-bg: #F5F5F7;
-  --color-surface: #FFFFFF;
-  --color-divider: #E5E5EA;
-  --color-track: #E5E5EA;
+  color-scheme: dark;
 
-  /* Ink */
-  --color-ink: #1D1D1F;
-  --color-ink-secondary: #6E6E73;
+  /* Neutral macOS dark surfaces & structure */
+  --color-bg: #1E1E1E;
+  --color-surface: #242426;
+  --color-panel: #2C2C2E;
+  --color-panel-translucent: rgba(44, 44, 46, 0.92);
+  --color-raised: #3A3A3C;
+  --color-segment-active: #636366;
+  --color-divider: #38383A;
+  --color-border-strong: #48484A;
+  --color-track: #48484A;
+  --shadow-popover: 0 8px 30px rgba(0, 0, 0, 0.5);
+
+  /* Neutral ink */
+  --color-ink: #F5F5F7;
+  --color-ink-secondary: #98989D;
+  --color-ink-tertiary: #636366;
 
   /* Accent */
-  --color-accent: #0071E3;
-  --color-accent-tint: rgba(0, 113, 227, 0.1);
+  --color-accent: #0A84FF;
+  --color-accent-tint: rgba(10, 132, 255, 0.16);
+  --color-accent-ring: rgba(10, 132, 255, 0.4);
 
-  /* Severity (with 10% tints) */
-  --color-low: #248A3D;
-  --color-low-tint: rgba(36, 138, 61, 0.1);
+  /* Severity (badge tints at 16% opacity) */
+  --color-low: #30D158;
+  --color-low-tint: rgba(48, 209, 88, 0.16);
 
-  --color-moderate: #B25000;
-  --color-moderate-tint: rgba(178, 80, 0, 0.1);
+  --color-moderate: #FF9F0A;
+  --color-moderate-tint: rgba(255, 159, 10, 0.16);
 
-  --color-high: #C93400;
-  --color-high-tint: rgba(201, 52, 0, 0.1);
+  --color-high: #FF6A00;
+  --color-high-tint: rgba(255, 106, 0, 0.16);
 
-  --color-severe: #D70015;
-  --color-severe-tint: rgba(215, 0, 21, 0.1);
+  --color-severe: #FF453A;
+  --color-severe-tint: rgba(255, 69, 58, 0.16);
 
   /* Map overlays */
-  --color-map-closed: #D70015;
-  --color-map-flood: #0071E3;
-  --color-map-reroute: #248A3D;
+  --color-map-closed: #FF453A;
+  --color-map-flood: #0A84FF;
+  --color-map-reroute: #30D158;
 }
 
 *, *::before, *::after {
@@ -55,9 +65,13 @@ body,
   font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Inter", system-ui, "Segoe UI", Roboto, sans-serif;
   font-size: 14px;
   line-height: 1.45;
-  color-scheme: light;
   -webkit-font-smoothing: antialiased;
   font-synthesis: none;
+}
+
+::selection {
+  background-color: var(--color-accent-ring);
+  color: var(--color-ink);
 }
 
 .tabular-nums {
@@ -71,16 +85,16 @@ body,
   color: var(--color-ink-secondary);
 }
 
-/* Keyboard focus ring */
+/* Visible focus ring using accent at 40% */
 button:focus-visible,
 select:focus-visible,
 input:focus-visible,
 a:focus-visible {
-  outline: 2px solid var(--color-accent);
+  outline: 2px solid var(--color-accent-ring);
   outline-offset: 2px;
 }
 
-/* Quiet scrollbar */
+/* Quiet dark scrollbar */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
@@ -91,15 +105,15 @@ a:focus-visible {
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #D1D1D6;
+  background: var(--color-border-strong);
   border-radius: 3px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #AEAEB2;
+  background: var(--color-ink-tertiary);
 }
 
-/* Minimal range slider */
+/* Minimal dark range slider */
 .cg-slider {
   -webkit-appearance: none;
   appearance: none;
@@ -141,78 +155,109 @@ a:focus-visible {
   width: 16px;
   height: 16px;
   border-radius: 50%;
-  background: #FFFFFF;
-  border: 1px solid rgba(0, 0, 0, 0.14);
+  background: var(--color-ink);
+  border: 1px solid rgba(0, 0, 0, 0.28);
   margin-top: -6px;
   cursor: pointer;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.16);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.45);
 }
 
 .cg-slider::-moz-range-thumb {
   width: 16px;
   height: 16px;
   border-radius: 50%;
-  background: #FFFFFF;
-  border: 1px solid rgba(0, 0, 0, 0.14);
+  background: var(--color-ink);
+  border: 1px solid rgba(0, 0, 0, 0.28);
   cursor: pointer;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.16);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.45);
 }
 
 .cg-slider:focus-visible::-webkit-slider-thumb {
-  box-shadow: 0 0 0 2px #FFFFFF, 0 0 0 4px var(--color-accent);
+  box-shadow: 0 0 0 3px var(--color-accent-ring);
 }
 
 .cg-slider:focus-visible::-moz-range-thumb {
-  box-shadow: 0 0 0 2px #FFFFFF, 0 0 0 4px var(--color-accent);
+  box-shadow: 0 0 0 3px var(--color-accent-ring);
 }
 
-/* Receded light map basemap */
+/* Neutral dark map container */
 .leaflet-container {
-  background-color: #F5F5F7 !important;
+  background-color: var(--color-bg) !important;
   font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Inter", system-ui, "Segoe UI", Roboto, sans-serif;
 }
 
+/* Neutral dark grey tile filter (tile pane only — never filters overlays/markers) */
 .leaflet-tile-pane {
-  filter: grayscale(1) contrast(0.85) brightness(1.06) opacity(0.75);
+  filter: invert(1) grayscale(1) brightness(0.72) contrast(0.95);
 }
 
+/* Dark Leaflet zoom buttons */
+.leaflet-bar a,
+.leaflet-control-zoom a {
+  background-color: var(--color-panel) !important;
+  color: var(--color-ink) !important;
+  border-color: var(--color-border-strong) !important;
+}
+
+.leaflet-bar a:hover,
+.leaflet-control-zoom a:hover {
+  background-color: var(--color-raised) !important;
+  color: var(--color-ink) !important;
+}
+
+/* Dark Leaflet attribution box */
 .leaflet-control-attribution {
-  background: rgba(255, 255, 255, 0.9) !important;
+  background: var(--color-panel) !important;
   color: var(--color-ink-secondary) !important;
+  border-top: 1px solid var(--color-border-strong);
+  border-left: 1px solid var(--color-border-strong);
   font-size: 11px !important;
   padding: 2px 6px !important;
   border-top-left-radius: 6px;
 }
 
 .leaflet-control-attribution a {
-  color: var(--color-ink-secondary) !important;
+  color: var(--color-accent) !important;
+  text-decoration: none;
+}
+
+.leaflet-control-attribution a:hover {
   text-decoration: underline;
 }
 
+/* Dark tooltips and popovers */
 .leaflet-tooltip {
-  background: var(--color-surface) !important;
+  background: var(--color-panel) !important;
   color: var(--color-ink) !important;
-  border: 1px solid var(--color-divider) !important;
+  border: 1px solid var(--color-border-strong) !important;
   border-radius: 8px !important;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08) !important;
+  box-shadow: var(--shadow-popover) !important;
   padding: 6px 10px !important;
   font-size: 12px !important;
 }
 
 .leaflet-tooltip-top::before {
-  border-top-color: var(--color-surface) !important;
+  border-top-color: var(--color-panel) !important;
 }
 
 .leaflet-popup-content-wrapper {
-  background: var(--color-surface) !important;
+  background: var(--color-panel) !important;
   color: var(--color-ink) !important;
-  border: 1px solid var(--color-divider) !important;
+  border: 1px solid var(--color-border-strong) !important;
   border-radius: 10px !important;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1) !important;
+  box-shadow: var(--shadow-popover) !important;
 }
 
 .leaflet-popup-tip {
-  background: var(--color-surface) !important;
+  background: var(--color-panel) !important;
+}
+
+.leaflet-popup-close-button {
+  color: var(--color-ink-secondary) !important;
+}
+
+.leaflet-popup-close-button:hover {
+  color: var(--color-ink) !important;
 }
 
 /* Custom divIcon reset */
@@ -224,7 +269,7 @@ a:focus-visible {
   overflow: visible !important;
 }
 
-/* Hospital Marker — 22px circular "H" marker + optional positioned label */
+/* Hospital Marker — 22px circular "H" marker with dark fill + green/red stroke */
 .hospital-marker-root {
   position: relative;
   width: 0;
@@ -242,15 +287,20 @@ a:focus-visible {
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #FFFFFF;
+  background: var(--color-panel);
+  color: var(--color-ink);
   font-size: 12px;
   font-weight: 600;
   line-height: 1;
-  border: 2px solid #FFFFFF;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.22);
+  border: 2px solid var(--color-low);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
   pointer-events: auto;
   cursor: pointer;
   z-index: 2;
+}
+
+.hospital-marker-root.is-isolated .hospital-circle {
+  border-color: var(--color-severe);
 }
 
 .hospital-marker-pill {
@@ -258,11 +308,11 @@ a:focus-visible {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  background: #FFFFFF;
+  background: var(--color-panel-translucent);
   padding: 3px 8px;
   border-radius: 9999px;
-  border: 1px solid var(--color-divider);
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.12);
+  border: 1px solid var(--color-border-strong);
+  box-shadow: var(--shadow-popover);
   font-size: 12px;
   white-space: nowrap;
   user-select: none;
@@ -333,6 +383,6 @@ a:focus-visible {
   width: 10px;
   height: 10px;
   border-radius: 50%;
-  border: 1.5px solid #FFFFFF;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+  border: 1.5px solid var(--color-panel);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.45);
 }

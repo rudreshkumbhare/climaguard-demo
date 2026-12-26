@@ -55,13 +55,13 @@ const createHospitalIcon = (
   showAllNames: boolean
 ) => {
   const shortName = getShortHospitalName(id, name);
-  const badgeColor = isIsolated ? '#D70015' : '#248A3D';
+  const statusClass = isIsolated ? 'is-isolated' : 'is-operational';
   const positionClass = `label-${position}`;
   const visibilityClass = isIsolated || showAllNames ? 'label-visible' : 'label-hover-only';
 
   const html = `
-    <div class="hospital-marker-root ${positionClass} ${visibilityClass}">
-      <div class="hospital-circle" style="background: ${badgeColor};">H</div>
+    <div class="hospital-marker-root ${statusClass} ${positionClass} ${visibilityClass}">
+      <div class="hospital-circle">H</div>
       <div class="hospital-marker-pill">
         <span class="hospital-short-name">${shortName}</span>
         ${
@@ -257,7 +257,7 @@ export const MapView: React.FC<MapViewProps> = ({ region, simulation }) => {
   );
 
   return (
-    <div className="flex-1 h-full relative bg-[#F5F5F7] overflow-hidden">
+    <div className="flex-1 h-full relative bg-[var(--color-bg)] overflow-hidden">
       <MapContainer
         center={[centerLat, centerLon]}
         zoom={14}
@@ -282,14 +282,14 @@ export const MapView: React.FC<MapViewProps> = ({ region, simulation }) => {
 
         <MapController bbox={region?.bbox} />
 
-        {/* Closed roads only (red, weight 3) */}
+        {/* Closed roads only (#FF453A, weight 3) */}
         {closedRoads.length > 0 && (
           <GeoJSON
             key={`closed-roads-${closedRoads.length}-${simulation?.inputs_effective?.rain_mm_hr}`}
             data={closedRoadsGeoJSON}
             pane="closedRoadsPane"
             style={() => ({
-              color: '#D70015',
+              color: '#FF453A',
               weight: 3,
               opacity: 0.95,
               renderer: canvasRenderer,
@@ -297,7 +297,7 @@ export const MapView: React.FC<MapViewProps> = ({ region, simulation }) => {
           />
         )}
 
-        {/* Reroute lines (green, weight 3) */}
+        {/* Reroute lines (#30D158, weight 3) */}
         {simulation?.cascade.zones.map((zone) => {
           if (zone.status !== 'REROUTED' || !zone.route?.coordinates) {
             return null;
@@ -311,7 +311,7 @@ export const MapView: React.FC<MapViewProps> = ({ region, simulation }) => {
               positions={positions}
               pane="reroutePane"
               pathOptions={{
-                color: '#248A3D',
+                color: '#30D158',
                 weight: 3,
                 opacity: 0.95,
               }}
@@ -319,7 +319,7 @@ export const MapView: React.FC<MapViewProps> = ({ region, simulation }) => {
           );
         })}
 
-        {/* Flood circles (radius 20–45 m, fill opacity 0.12, no stroke) */}
+        {/* Flood circles (#0A84FF, fill opacity 0.18, no stroke) */}
         {simulation?.flood.flooded_nodes.map((node, i) => {
           const radiusMeters = Math.min(
             45,
@@ -333,15 +333,15 @@ export const MapView: React.FC<MapViewProps> = ({ region, simulation }) => {
               pane="floodPane"
               pathOptions={{
                 stroke: false,
-                fillColor: '#0071E3',
-                fillOpacity: 0.12,
+                fillColor: '#0A84FF',
+                fillOpacity: 0.18,
                 renderer: canvasRenderer,
               }}
             />
           );
         })}
 
-        {/* Zones: 10px dot per zone; large population circle ONLY when status !== OK */}
+        {/* Zones: 10px dot per zone; large population circle ONLY when status !== OK (14% fill, thin stroke) */}
         {region?.zones.map((zone) => {
           const statusObj = simulation?.cascade.zones.find(
             (z) => z.id === zone.id
@@ -349,13 +349,13 @@ export const MapView: React.FC<MapViewProps> = ({ region, simulation }) => {
           const status = statusObj?.status ?? 'OK';
           const isAffected = status !== 'OK';
 
-          let color = '#248A3D'; // OK
+          let color = '#30D158'; // OK
           let statusLabel = 'Normal';
           if (status === 'REROUTED') {
-            color = '#B25000';
+            color = '#FF9F0A';
             statusLabel = 'Rerouted';
           } else if (status === 'CUT_OFF') {
-            color = '#D70015';
+            color = '#FF453A';
             statusLabel = 'Cut off';
           }
 
@@ -374,7 +374,7 @@ export const MapView: React.FC<MapViewProps> = ({ region, simulation }) => {
                   pathOptions={{
                     color,
                     fillColor: color,
-                    fillOpacity: 0.1,
+                    fillOpacity: 0.14,
                     weight: 1.5,
                   }}
                 />
@@ -419,10 +419,10 @@ export const MapView: React.FC<MapViewProps> = ({ region, simulation }) => {
           type="button"
           onClick={() => setShowAllNames((prev) => !prev)}
           aria-pressed={showAllNames}
-          className={`min-h-[32px] px-3 text-[12px] font-medium rounded-full border shadow-[0_1px_3px_rgba(0,0,0,0.08)] transition-colors ${
+          className={`min-h-[32px] px-3 text-[12px] font-medium rounded-full border shadow-[var(--shadow-popover)] transition-colors ${
             showAllNames
-              ? 'bg-[var(--color-accent)] text-white border-[var(--color-accent)]'
-              : 'bg-[var(--color-surface)] text-[var(--color-ink)] border-[var(--color-divider)] hover:bg-[var(--color-bg)]'
+              ? 'bg-[var(--color-accent)] text-[var(--color-ink)] border-[var(--color-accent)]'
+              : 'bg-[var(--color-panel-translucent)] text-[var(--color-ink)] border-[var(--color-border-strong)] hover:bg-[var(--color-raised)]'
           }`}
         >
           Show all names
@@ -430,7 +430,7 @@ export const MapView: React.FC<MapViewProps> = ({ region, simulation }) => {
       </div>
 
       {/* Single small bottom-left legend chip */}
-      <div className="absolute bottom-3.5 left-3.5 z-[1000] bg-[var(--color-surface)] px-3 py-1.5 rounded-full border border-[var(--color-divider)] shadow-[0_1px_3px_rgba(0,0,0,0.08)] pointer-events-none flex items-center gap-3.5 text-[12px] text-[var(--color-ink)]">
+      <div className="absolute bottom-3.5 left-3.5 z-[1000] bg-[var(--color-panel-translucent)] px-3 py-1.5 rounded-full border border-[var(--color-border-strong)] shadow-[var(--shadow-popover)] pointer-events-none flex items-center gap-3.5 text-[12px] text-[var(--color-ink)]">
         <span className="flex items-center gap-1.5 whitespace-nowrap">
           <span
             className="w-3 h-[3px] rounded-full shrink-0"

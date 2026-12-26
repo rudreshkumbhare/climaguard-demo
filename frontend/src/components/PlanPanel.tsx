@@ -82,7 +82,7 @@ export const PlanPanel: React.FC<PlanPanelProps> = ({
               Updating...
             </span>
           )}
-          <span className="text-[12px] font-medium px-2 py-0.5 rounded-full bg-[var(--color-bg)] text-[var(--color-ink-secondary)]">
+          <span className="text-[12px] font-medium px-2 py-0.5 rounded-full bg-[var(--color-raised)] text-[var(--color-ink-secondary)]">
             {isLLM ? 'AI-assisted' : 'Rule-based'}
           </span>
         </div>
@@ -109,7 +109,7 @@ export const PlanPanel: React.FC<PlanPanelProps> = ({
               {plan.actions &&
                 plan.actions.map((act) => (
                   <li key={act.rank} className="py-3 flex items-start gap-3">
-                    <span className="mt-0.5 flex-shrink-0 w-5 h-5 rounded-full bg-[var(--color-bg)] text-[var(--color-ink-secondary)] tabular-nums text-[12px] font-medium flex items-center justify-center">
+                    <span className="mt-0.5 flex-shrink-0 w-5 h-5 rounded-full bg-[var(--color-raised)] text-[var(--color-ink-secondary)] tabular-nums text-[12px] font-medium flex items-center justify-center">
                       {act.rank}
                     </span>
                     <div className="flex-1 min-w-0">
@@ -143,7 +143,7 @@ export const PlanPanel: React.FC<PlanPanelProps> = ({
               <div className="text-[14px] font-semibold text-[var(--color-ink)]">
                 {plan.zone}
               </div>
-              <p className="text-[14px] text-[var(--color-ink)] leading-relaxed bg-[var(--color-accent-tint)] rounded-[10px] px-3.5 py-3">
+              <p className="text-[14px] text-[var(--color-ink)] leading-relaxed bg-[var(--color-panel)] border-l-2 border-[var(--color-accent)] rounded-r-[8px] px-3.5 py-3">
                 {plan.message.replace(/^[\u26A0-\u26FF\u{1F300}-\u{1FAFF}\uFE0F]+\s*/u, '')}
               </p>
             </div>

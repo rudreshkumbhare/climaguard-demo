@@ -100,13 +100,13 @@ export const ControlPanel: React.FC<ControlPanelProps> = ({
   return (
     <aside className="w-[300px] min-w-[300px] max-w-[300px] h-full bg-[var(--color-surface)] border-r border-[var(--color-divider)] flex flex-col shrink-0 select-none overflow-y-auto">
       <div className="px-5 py-6 space-y-6">
-        {/* Operation mode */}
+        {/* Operation mode — macOS dark segmented control */}
         <div className="space-y-2">
           <div className="section-label">Operation mode</div>
           <div
             role="tablist"
             aria-label="Operation mode"
-            className="grid grid-cols-2 p-0.5 bg-[var(--color-bg)] rounded-[8px]"
+            className="grid grid-cols-2 p-0.5 bg-[var(--color-raised)] rounded-[8px]"
           >
             <button
               type="button"
@@ -115,7 +115,7 @@ export const ControlPanel: React.FC<ControlPanelProps> = ({
               onClick={() => onChangeMode('authority')}
               className={`min-h-[34px] px-2 text-[13px] font-medium rounded-[7px] transition-colors ${
                 mode === 'authority'
-                  ? 'bg-[var(--color-surface)] text-[var(--color-ink)] shadow-[0_1px_2px_rgba(0,0,0,0.08)]'
+                  ? 'bg-[var(--color-segment-active)] text-[var(--color-ink)]'
                   : 'text-[var(--color-ink-secondary)] hover:text-[var(--color-ink)]'
               }`}
             >
@@ -128,7 +128,7 @@ export const ControlPanel: React.FC<ControlPanelProps> = ({
               onClick={() => onChangeMode('citizen')}
               className={`min-h-[34px] px-2 text-[13px] font-medium rounded-[7px] transition-colors ${
                 mode === 'citizen'
-                  ? 'bg-[var(--color-surface)] text-[var(--color-ink)] shadow-[0_1px_2px_rgba(0,0,0,0.08)]'
+                  ? 'bg-[var(--color-segment-active)] text-[var(--color-ink)]'
                   : 'text-[var(--color-ink-secondary)] hover:text-[var(--color-ink)]'
               }`}
             >
@@ -147,7 +147,7 @@ export const ControlPanel: React.FC<ControlPanelProps> = ({
               id="zone-select"
               value={selectedZone}
               onChange={(e) => onChangeZone(e.target.value)}
-              className="w-full min-h-[36px] bg-[var(--color-bg)] rounded-[8px] px-3 text-[14px] text-[var(--color-ink)] border border-[var(--color-divider)]"
+              className="w-full min-h-[36px] bg-[var(--color-panel)] rounded-[8px] px-3 text-[14px] text-[var(--color-ink)] border border-[var(--color-border-strong)]"
             >
               {zones.length > 0 ? (
                 zones.map((z) => (
@@ -181,15 +181,15 @@ export const ControlPanel: React.FC<ControlPanelProps> = ({
                   onClick={() => onSelectPreset(presetName)}
                   className={`w-full min-h-[36px] px-2.5 py-1.5 text-[14px] rounded-[8px] text-left flex items-center gap-2.5 transition-colors ${
                     isSelected
-                      ? 'bg-[var(--color-accent-tint)] text-[var(--color-ink)] font-medium'
-                      : 'text-[var(--color-ink)] hover:bg-[var(--color-bg)]'
+                      ? 'bg-[var(--color-raised)] text-[var(--color-ink)] font-medium'
+                      : 'text-[var(--color-ink)] hover:bg-[var(--color-panel)]'
                   }`}
                 >
                   <span
                     className={`w-3.5 h-3.5 rounded-full border flex items-center justify-center shrink-0 ${
                       isSelected
                         ? 'border-[var(--color-accent)]'
-                        : 'border-[#C7C7CC]'
+                        : 'border-[var(--color-border-strong)]'
                     }`}
                     aria-hidden="true"
                   >
@@ -209,7 +209,7 @@ export const ControlPanel: React.FC<ControlPanelProps> = ({
               type="button"
               onClick={onFetchLiveWeather}
               disabled={liveWeatherLoading}
-              className="w-full min-h-[36px] px-3 text-[13px] font-medium rounded-[8px] border border-[var(--color-divider)] text-[var(--color-accent)] hover:bg-[var(--color-bg)] transition-colors disabled:opacity-50"
+              className="w-full min-h-[36px] px-3 text-[13px] font-medium rounded-[8px] border border-[var(--color-border-strong)] text-[var(--color-accent)] hover:bg-[var(--color-raised)] transition-colors disabled:opacity-50"
             >
               {liveWeatherLoading ? 'Fetching weather...' : 'Use live weather'}
             </button>

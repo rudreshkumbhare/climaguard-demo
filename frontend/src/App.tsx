@@ -226,7 +226,7 @@ export const App: React.FC = () => {
 
   return (
     <div className="fixed inset-0 h-full w-full flex flex-col bg-[var(--color-bg)] text-[var(--color-ink)] overflow-hidden font-sans">
-      {/* ── Header (52px, quiet white bar with hairline divider) ────────── */}
+      {/* ── Header (52px, neutral dark bar with hairline divider) ───────── */}
       <header className="h-[52px] bg-[var(--color-surface)] border-b border-[var(--color-divider)] px-5 flex items-center justify-between shrink-0 z-20">
         <div className="flex items-center gap-3 min-w-0">
           <span
@@ -242,7 +242,7 @@ export const App: React.FC = () => {
             >
               <path
                 d="M1.5 9.2C3.3 7.2 5.2 7.2 7 9.2C8.8 11.2 10.7 11.2 12.5 9.2C13.3 8.3 13.9 7.8 14.5 7.6"
-                stroke="#FFFFFF"
+                stroke="var(--color-ink)"
                 strokeWidth="1.6"
                 strokeLinecap="round"
               />
@@ -269,7 +269,7 @@ export const App: React.FC = () => {
 
           {/* Status chip */}
           {backendStatus === 'connecting' ? (
-            <span className="text-[12px] font-medium px-2.5 py-1 rounded-full bg-[var(--color-bg)] text-[var(--color-ink-secondary)] flex items-center gap-1.5">
+            <span className="text-[12px] font-medium px-2.5 py-1 rounded-full bg-[var(--color-raised)] text-[var(--color-ink-secondary)] flex items-center gap-1.5">
               <span className="w-1.5 h-1.5 rounded-full bg-[var(--color-ink-secondary)]" />
               Connecting...
             </span>
