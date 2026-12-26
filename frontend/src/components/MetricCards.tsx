@@ -1,12 +1,5 @@
 import React from 'react';
 import type { SimulateResponse } from '../types';
-import {
-  IconActivity,
-  IconHospitalCross,
-  IconMapPin,
-  IconPeople,
-  IconRoad,
-} from './Icons';
 
 interface MetricCardsProps {
   simulation?: SimulateResponse;
@@ -24,70 +17,17 @@ const formatPopulation = (pop: number): string => {
   return `${formatted}M`;
 };
 
-const getCountTone = (value: number) => {
-  if (value <= 0) {
-    return {
-      color: 'var(--color-ink)',
-      chipBg: 'var(--color-raised)',
-      chipColor: 'var(--color-ink-secondary)',
-    };
-  }
-  if (value <= 2) {
-    return {
-      color: 'var(--color-orange)',
-      chipBg: 'var(--color-orange-tint)',
-      chipColor: 'var(--color-orange)',
-    };
-  }
-  return {
-    color: 'var(--color-red)',
-    chipBg: 'var(--color-red-tint)',
-    chipColor: 'var(--color-red)',
-  };
-};
-
-const getPopTone = (pop: number) => {
-  if (pop <= 0) {
-    return {
-      color: 'var(--color-ink)',
-      chipBg: 'var(--color-raised)',
-      chipColor: 'var(--color-ink-secondary)',
-    };
-  }
-  if (pop < 100_000) {
-    return {
-      color: 'var(--color-orange)',
-      chipBg: 'var(--color-orange-tint)',
-      chipColor: 'var(--color-orange)',
-    };
-  }
-  return {
-    color: 'var(--color-red)',
-    chipBg: 'var(--color-red-tint)',
-    chipColor: 'var(--color-red)',
-  };
-};
-
-const getRoadTone = (pct: number) => {
-  if (pct <= 0) {
-    return {
-      color: 'var(--color-ink)',
-      chipBg: 'var(--color-raised)',
-      chipColor: 'var(--color-ink-secondary)',
-    };
-  }
-  if (pct <= 10) {
-    return {
-      color: 'var(--color-orange)',
-      chipBg: 'var(--color-orange-tint)',
-      chipColor: 'var(--color-orange)',
-    };
-  }
-  return {
-    color: 'var(--color-red)',
-    chipBg: 'var(--color-red-tint)',
-    chipColor: 'var(--color-red)',
-  };
+const iconProps = {
+  width: 14,
+  height: 14,
+  viewBox: '0 0 24 24',
+  fill: 'none',
+  stroke: 'currentColor',
+  strokeWidth: 1.75,
+  strokeLinecap: 'round' as const,
+  strokeLinejoin: 'round' as const,
+  'aria-hidden': true as const,
+  className: 'shrink-0',
 };
 
 export const MetricCards: React.FC<MetricCardsProps> = ({ simulation }) => {
@@ -103,97 +43,91 @@ export const MetricCards: React.FC<MetricCardsProps> = ({ simulation }) => {
   const avgExtraKm = cascade?.metrics.avg_extra_km ?? 0;
   const computeMs = simulation?.compute_ms ?? 0;
 
-  const hospTone = getCountTone(hospitalsIsolated);
-  const zoneTone = getCountTone(zonesCutOff);
-  const popTone = getPopTone(populationIsolated);
-  const roadTone = getRoadTone(roadsClosedPct);
+  const hospColor = hospitalsIsolated > 0 ? 'var(--color-red)' : 'var(--color-ink)';
+  const zoneColor = zonesCutOff > 0 ? 'var(--color-orange)' : 'var(--color-ink)';
+  const popColor = populationIsolated > 0 ? 'var(--color-red)' : 'var(--color-ink)';
+  const roadColor = roadsClosedPct > 0 ? 'var(--color-orange)' : 'var(--color-ink)';
 
   return (
-    <div className="space-y-3 shrink-0">
-      {/* Section title with red icon */}
-      <div className="section-label flex items-center gap-1.5">
-        <IconActivity size={14} className="text-[var(--color-red)] shrink-0" />
-        <span>Impact</span>
-      </div>
+    <div className="space-y-4 shrink-0">
+      <h2 className="text-[17px] font-semibold text-[var(--color-ink)] leading-tight">
+        Impact
+      </h2>
 
-      {/* Plain row of metrics with small round tinted icon chips */}
+      {/* Plain numbers with inline 14px stroke icons (no chip background) */}
       <div className="grid grid-cols-4 gap-2.5">
-        <div>
-          <div className="flex items-center gap-1.5 mb-1">
-            <span
-              className="w-6 h-6 rounded-full flex items-center justify-center shrink-0"
-              style={{ backgroundColor: hospTone.chipBg, color: hospTone.chipColor }}
-            >
-              <IconHospitalCross size={12} />
+        <div className="min-w-0">
+          <div className="flex items-center gap-1 text-[12px] text-[var(--color-ink-secondary)] leading-snug">
+            <span style={{ color: hospitalsIsolated > 0 ? 'var(--color-red)' : 'var(--color-ink-secondary)' }} className="flex items-center">
+              <svg {...iconProps}>
+                <path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6V3z" />
+              </svg>
             </span>
-            <span className="text-[12px] text-[var(--color-ink-secondary)] leading-none truncate">
-              Hospitals
-            </span>
+            <span className="truncate">Hospitals</span>
           </div>
-          <div className="text-[17px] font-semibold tabular-nums leading-tight">
-            <span style={{ color: hospTone.color }}>{hospitalsIsolated}</span>{' '}
+          <div className="text-[17px] font-semibold tabular-nums leading-tight mt-1">
+            <span style={{ color: hospColor }}>{hospitalsIsolated}</span>{' '}
             <span className="text-[12px] font-normal text-[var(--color-ink-secondary)]">
               of {totalHospitals}
             </span>
           </div>
         </div>
 
-        <div>
-          <div className="flex items-center gap-1.5 mb-1">
-            <span
-              className="w-6 h-6 rounded-full flex items-center justify-center shrink-0"
-              style={{ backgroundColor: zoneTone.chipBg, color: zoneTone.chipColor }}
-            >
-              <IconMapPin size={12} />
+        <div className="min-w-0">
+          <div className="flex items-center gap-1 text-[12px] text-[var(--color-ink-secondary)] leading-snug">
+            <span style={{ color: zonesCutOff > 0 ? 'var(--color-orange)' : 'var(--color-ink-secondary)' }} className="flex items-center">
+              <svg {...iconProps}>
+                <path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z" />
+                <circle cx="12" cy="9.5" r="2.5" />
+              </svg>
             </span>
-            <span className="text-[12px] text-[var(--color-ink-secondary)] leading-none truncate">
-              Zones
-            </span>
+            <span className="truncate">Zones cut</span>
           </div>
-          <div className="text-[17px] font-semibold tabular-nums leading-tight">
-            <span style={{ color: zoneTone.color }}>{zonesCutOff}</span>{' '}
+          <div className="text-[17px] font-semibold tabular-nums leading-tight mt-1">
+            <span style={{ color: zoneColor }}>{zonesCutOff}</span>{' '}
             <span className="text-[12px] font-normal text-[var(--color-ink-secondary)]">
               of {totalZones}
             </span>
           </div>
         </div>
 
-        <div>
-          <div className="flex items-center gap-1.5 mb-1">
-            <span
-              className="w-6 h-6 rounded-full flex items-center justify-center shrink-0"
-              style={{ backgroundColor: popTone.chipBg, color: popTone.chipColor }}
-            >
-              <IconPeople size={12} />
+        <div className="min-w-0">
+          <div className="flex items-center gap-1 text-[12px] text-[var(--color-ink-secondary)] leading-snug">
+            <span style={{ color: populationIsolated > 0 ? 'var(--color-red)' : 'var(--color-ink-secondary)' }} className="flex items-center">
+              <svg {...iconProps}>
+                <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+                <circle cx="9" cy="7" r="3.5" />
+                <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+                <path d="M16.5 3.63a3.5 3.5 0 0 1 0 6.74" />
+              </svg>
             </span>
-            <span className="text-[12px] text-[var(--color-ink-secondary)] leading-none truncate">
-              People
-            </span>
+            <span className="truncate">People</span>
           </div>
           <div
-            className="text-[17px] font-semibold tabular-nums leading-tight truncate"
-            style={{ color: popTone.color }}
+            className="text-[17px] font-semibold tabular-nums leading-tight mt-1"
+            style={{ color: popColor }}
             title={populationIsolated.toLocaleString()}
           >
             {formatPopulation(populationIsolated)}
           </div>
         </div>
 
-        <div>
-          <div className="flex items-center gap-1.5 mb-1">
-            <span
-              className="w-6 h-6 rounded-full flex items-center justify-center shrink-0"
-              style={{ backgroundColor: roadTone.chipBg, color: roadTone.chipColor }}
-            >
-              <IconRoad size={12} />
+        <div className="min-w-0">
+          <div className="flex items-center gap-1 text-[12px] text-[var(--color-ink-secondary)] leading-snug">
+            <span style={{ color: roadsClosedPct > 0 ? 'var(--color-orange)' : 'var(--color-ink-secondary)' }} className="flex items-center">
+              <svg {...iconProps}>
+                <path d="M5 21L9 3" />
+                <path d="M19 21L15 3" />
+                <line x1="12" y1="6" x2="12" y2="8" />
+                <line x1="12" y1="12" x2="12" y2="14" />
+                <line x1="12" y1="17" x2="12" y2="19" />
+              </svg>
             </span>
-            <span className="text-[12px] text-[var(--color-ink-secondary)] leading-none truncate">
-              Roads
-            </span>
+            <span className="truncate">Roads</span>
           </div>
           <div
-            className="text-[17px] font-semibold tabular-nums leading-tight"
-            style={{ color: roadTone.color }}
+            className="text-[17px] font-semibold tabular-nums leading-tight mt-1"
+            style={{ color: roadColor }}
           >
             {roadsClosedPct.toFixed(1)}%
           </div>
@@ -201,7 +135,7 @@ export const MetricCards: React.FC<MetricCardsProps> = ({ simulation }) => {
       </div>
 
       {/* Subtle metadata line */}
-      <div className="flex items-center justify-between text-[12px] text-[var(--color-ink-secondary)] tabular-nums pt-0.5">
+      <div className="flex items-center justify-between text-[12px] text-[var(--color-ink-secondary)] tabular-nums">
         <span>Avg reroute +{avgExtraKm.toFixed(1)} km</span>
         <span>Compute {computeMs.toFixed(0)} ms</span>
       </div>

@@ -45,31 +45,23 @@
   --color-purple: #BF5AF2;
   --color-purple-tint: rgba(191, 90, 242, 0.14);
 
-  /* Neutral monitor category (grey-green) */
-  --color-monitor: #7E9A8A;
-  --color-monitor-tint: rgba(126, 154, 138, 0.14);
-
   /* Accent */
   --color-accent: var(--color-blue);
   --color-accent-tint: rgba(10, 132, 255, 0.14);
   --color-accent-ring: rgba(10, 132, 255, 0.4);
 
-  /* Severity (badge tints at 14%, faint hero bg at 8%) */
+  /* Severity (badge tints at 14%) */
   --color-low: var(--color-green);
   --color-low-tint: rgba(48, 209, 88, 0.14);
-  --color-low-soft: rgba(48, 209, 88, 0.08);
 
   --color-moderate: var(--color-orange);
   --color-moderate-tint: rgba(255, 159, 10, 0.14);
-  --color-moderate-soft: rgba(255, 159, 10, 0.08);
 
   --color-high: #FF6A00;
   --color-high-tint: rgba(255, 106, 0, 0.14);
-  --color-high-soft: rgba(255, 106, 0, 0.08);
 
   --color-severe: var(--color-red);
   --color-severe-tint: rgba(255, 69, 58, 0.14);
-  --color-severe-soft: rgba(255, 69, 58, 0.08);
 
   /* Map overlays */
   --color-map-closed: var(--color-red);

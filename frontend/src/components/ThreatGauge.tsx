@@ -1,21 +1,20 @@
 import React from 'react';
 import type { RiskDetail } from '../types';
-import { IconArrowUp } from './Icons';
 
 interface ThreatGaugeProps {
   risk?: RiskDetail;
 }
 
-const getSeverityPalette = (lvl: string) => {
+const getSeverityColor = (lvl: string) => {
   switch (lvl.toLowerCase()) {
     case 'severe':
-      return { color: 'var(--color-severe)', tint: 'var(--color-severe-tint)' };
+      return 'var(--color-severe)';
     case 'high':
-      return { color: 'var(--color-high)', tint: 'var(--color-high-tint)' };
+      return 'var(--color-high)';
     case 'moderate':
-      return { color: 'var(--color-moderate)', tint: 'var(--color-moderate-tint)' };
+      return 'var(--color-moderate)';
     default:
-      return { color: 'var(--color-low)', tint: 'var(--color-low-tint)' };
+      return 'var(--color-low)';
   }
 };
 
@@ -24,19 +23,12 @@ export const ThreatGauge: React.FC<ThreatGaugeProps> = ({ risk }) => {
   const compound = risk ? Math.min(100, Math.max(0, Math.round(risk.compound * 100))) : 0;
   const baseline = risk ? Math.min(100, Math.max(0, Math.round(risk.baseline * 100))) : 0;
   const ptsDiff = Math.max(0, compound - baseline);
-  const { color, tint } = getSeverityPalette(level);
+  const color = getSeverityColor(level);
 
   return (
     <div className="shrink-0">
-      <div className="section-label mb-1.5 flex items-center gap-1.5">
-        <span
-          className="w-1.5 h-1.5 rounded-full shrink-0"
-          style={{ backgroundColor: color }}
-          aria-hidden="true"
-        />
-        Compound risk
-      </div>
-      <div className="flex items-center gap-3">
+      <div className="section-label mb-1">Compound risk</div>
+      <div className="flex items-baseline gap-3">
         <span
           className="text-[40px] font-semibold leading-none tracking-[-0.025em] tabular-nums"
           style={{ color }}
@@ -44,20 +36,14 @@ export const ThreatGauge: React.FC<ThreatGaugeProps> = ({ risk }) => {
           {compound}%
         </span>
         <span
-          className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[13px] font-semibold leading-none"
-          style={{ color, backgroundColor: tint }}
+          className="text-[17px] font-semibold leading-none"
+          style={{ color }}
         >
-          <span
-            className="w-1.5 h-1.5 rounded-full shrink-0"
-            style={{ backgroundColor: color }}
-            aria-hidden="true"
-          />
           {level}
         </span>
       </div>
-      <p className="text-[13px] text-[var(--color-blue)] mt-2 tabular-nums flex items-center gap-1 font-medium">
-        <IconArrowUp size={14} className="shrink-0" />
-        <span>+{ptsDiff} pts when hazards combine</span>
+      <p className="text-[13px] text-[var(--color-ink-secondary)] mt-1.5 tabular-nums">
+        +{ptsDiff} pts when hazards combine
       </p>
     </div>
   );

@@ -478,13 +478,6 @@ export const MapView: React.FC<MapViewProps> = ({ region, simulation }) => {
           />
           Safe route
         </span>
-        <span className="flex items-center gap-1.5 whitespace-nowrap">
-          <span
-            className="w-2.5 h-2.5 rounded-full shrink-0"
-            style={{ backgroundColor: 'var(--color-blue)' }}
-          />
-          Flooded area
-        </span>
       </div>
     </div>
   );

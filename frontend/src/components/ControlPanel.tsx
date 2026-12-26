@@ -1,7 +1,6 @@
 import React from 'react';
 import type { SimulateRequest, ZoneInfo } from '../types';
 import presetsData from '../data/presets.json';
-import { IconCloudRain, IconSliders } from './Icons';
 
 interface ControlPanelProps {
   params: SimulateRequest;
@@ -21,21 +20,12 @@ interface ControlPanelProps {
 const getScenarioTone = (presetName: string) => {
   const lower = presetName.toLowerCase();
   if (lower.includes('compound')) {
-    return {
-      color: 'var(--color-red)',
-      tint: 'var(--color-red-tint)',
-    };
+    return { color: 'var(--color-red)', tint: 'var(--color-red-tint)' };
   }
   if (lower.includes('heavy')) {
-    return {
-      color: 'var(--color-orange)',
-      tint: 'var(--color-orange-tint)',
-    };
+    return { color: 'var(--color-orange)', tint: 'var(--color-orange-tint)' };
   }
-  return {
-    color: 'var(--color-green)',
-    tint: 'var(--color-green-tint)',
-  };
+  return { color: 'var(--color-green)', tint: 'var(--color-green-tint)' };
 };
 
 interface SliderRowProps {
@@ -46,7 +36,7 @@ interface SliderRowProps {
   max: number;
   step: number;
   value: number;
-  color: string;
+  fillColor: string;
   onChange: (value: number) => void;
 }
 
@@ -58,7 +48,7 @@ const SliderRow: React.FC<SliderRowProps> = ({
   max,
   step,
   value,
-  color,
+  fillColor,
   onChange,
 }) => {
   const pct = max > min ? Math.min(100, Math.max(0, ((value - min) / (max - min)) * 100)) : 0;
@@ -66,16 +56,8 @@ const SliderRow: React.FC<SliderRowProps> = ({
   return (
     <div className="space-y-1">
       <div className="flex items-baseline justify-between gap-2">
-        <label
-          htmlFor={id}
-          className="text-[14px] text-[var(--color-ink)] flex items-center gap-2"
-        >
-          <span
-            className="w-2 h-2 rounded-full shrink-0"
-            style={{ backgroundColor: color }}
-            aria-hidden="true"
-          />
-          <span>{label}</span>
+        <label htmlFor={id} className="text-[14px] text-[var(--color-ink)]">
+          {label}
         </label>
         <span className="tabular-nums text-[13px] font-medium text-[var(--color-ink-secondary)]">
           {valueText}
@@ -86,7 +68,7 @@ const SliderRow: React.FC<SliderRowProps> = ({
         <div className="w-full h-1 rounded-full bg-[var(--color-track)] overflow-hidden pointer-events-none">
           <div
             className="h-full rounded-full"
-            style={{ width: `${pct}%`, backgroundColor: color }}
+            style={{ width: `${pct}%`, backgroundColor: fillColor }}
           />
         </div>
         <input
@@ -194,7 +176,7 @@ export const ControlPanel: React.FC<ControlPanelProps> = ({
           </div>
         )}
 
-        {/* Scenarios */}
+        {/* Scenarios — tinted bg (14%) + 2px left accent bar in scenario colour */}
         <div className="space-y-2 pt-6 border-t border-[var(--color-divider)]">
           <div className="section-label">Scenarios</div>
           <div className="space-y-1" role="radiogroup" aria-label="Scenarios">
@@ -208,27 +190,21 @@ export const ControlPanel: React.FC<ControlPanelProps> = ({
                   role="radio"
                   aria-checked={isSelected}
                   onClick={() => onSelectPreset(presetName)}
-                  className="w-full min-h-[36px] px-2.5 py-1.5 text-[14px] rounded-[8px] text-left flex items-center gap-2.5 transition-colors hover:bg-[var(--color-raised)]"
+                  className={`w-full min-h-[36px] px-3 py-1.5 text-[14px] text-left flex items-center gap-2.5 transition-colors ${
+                    isSelected
+                      ? 'rounded-r-[8px] font-medium'
+                      : 'rounded-[8px] text-[var(--color-ink)] hover:bg-[var(--color-raised)]'
+                  }`}
                   style={
                     isSelected
                       ? {
                           backgroundColor: tone.tint,
-                          color: tone.color,
-                          fontWeight: 500,
+                          borderLeft: `2px solid ${tone.color}`,
+                          color: 'var(--color-ink)',
                         }
-                      : { color: 'var(--color-ink)' }
+                      : undefined
                   }
                 >
-                  <span
-                    className="w-2.5 h-2.5 rounded-full shrink-0"
-                    style={{
-                      backgroundColor: isSelected ? tone.color : 'transparent',
-                      border: isSelected
-                        ? 'none'
-                        : '1.5px solid var(--color-ink-tertiary)',
-                    }}
-                    aria-hidden="true"
-                  />
                   <span className="truncate">{presetName}</span>
                 </button>
               );
@@ -255,12 +231,9 @@ export const ControlPanel: React.FC<ControlPanelProps> = ({
           </div>
         </div>
 
-        {/* Primary hazards (conditions — teal section icon) */}
+        {/* Primary hazards — fill colour by hazard, neutral labels, no dots */}
         <div className="space-y-4 pt-6 border-t border-[var(--color-divider)]">
-          <div className="section-label flex items-center gap-1.5">
-            <IconCloudRain size={15} className="text-[var(--color-teal)] shrink-0" />
-            <span>Primary hazards</span>
-          </div>
+          <div className="section-label">Primary hazards</div>
 
           <SliderRow
             id="slider-rain"
@@ -270,7 +243,7 @@ export const ControlPanel: React.FC<ControlPanelProps> = ({
             max={150}
             step={1}
             value={params.rain_mm_hr}
-            color="var(--color-blue)"
+            fillColor="var(--color-blue)"
             onChange={(v) => updateField('rain_mm_hr', v)}
           />
 
@@ -282,7 +255,7 @@ export const ControlPanel: React.FC<ControlPanelProps> = ({
             max={3}
             step={0.1}
             value={params.surge_m}
-            color="var(--color-teal)"
+            fillColor="var(--color-teal)"
             onChange={(v) => updateField('surge_m', v)}
           />
 
@@ -294,17 +267,14 @@ export const ControlPanel: React.FC<ControlPanelProps> = ({
             max={3}
             step={0.1}
             value={params.tide_m}
-            color="var(--color-indigo)"
+            fillColor="var(--color-indigo)"
             onChange={(v) => updateField('tide_m', v)}
           />
         </div>
 
-        {/* What-if stressors (orange sliders icon) */}
+        {/* What-if stressors */}
         <div className="space-y-4 pt-6 border-t border-[var(--color-divider)]">
-          <div className="section-label flex items-center gap-1.5">
-            <IconSliders size={15} className="text-[var(--color-orange)] shrink-0" />
-            <span>What-if stressors</span>
-          </div>
+          <div className="section-label">What-if stressors</div>
 
           <SliderRow
             id="slider-rain-inc"
@@ -314,7 +284,7 @@ export const ControlPanel: React.FC<ControlPanelProps> = ({
             max={50}
             step={1}
             value={params.rain_increase_pct}
-            color="var(--color-orange)"
+            fillColor="var(--color-blue)"
             onChange={(v) => updateField('rain_increase_pct', v)}
           />
 
@@ -326,7 +296,7 @@ export const ControlPanel: React.FC<ControlPanelProps> = ({
             max={2}
             step={0.1}
             value={params.sea_level_rise_m}
-            color="var(--color-orange)"
+            fillColor="var(--color-orange)"
             onChange={(v) => updateField('sea_level_rise_m', v)}
           />
         </div>

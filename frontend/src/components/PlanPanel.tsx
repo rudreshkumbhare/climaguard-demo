@@ -1,19 +1,5 @@
-import React, { useMemo, useState } from 'react';
+import React from 'react';
 import type { PlanResponse } from '../types';
-import {
-  IconAlertCircle,
-  IconAlertTriangle,
-  IconBarrier,
-  IconCheckCircle,
-  IconClipboardList,
-  IconExitArrow,
-  IconEye,
-  IconGear,
-  IconHospitalCross,
-  IconHouse,
-  IconInfo,
-  IconPeople,
-} from './Icons';
 
 interface PlanPanelProps {
   plan?: PlanResponse | null;
@@ -37,66 +23,57 @@ function actionKind(actionText: string): ActionCategory {
 
 const CATEGORY_META: Record<
   ActionCategory,
-  {
-    label: string;
-    color: string;
-    tint: string;
-    softTint: string;
-    barColor: string;
-    Icon: React.FC<{ size?: number; className?: string }>;
-  }
+  { label: string; color: string; bg18: string; bg8: string }
 > = {
   medical: {
     label: 'Medical',
     color: 'var(--color-blue)',
-    tint: 'var(--color-blue-tint)',
-    softTint: 'rgba(10, 132, 255, 0.1)',
-    barColor: 'rgba(10, 132, 255, 0.6)',
-    Icon: IconHospitalCross,
+    bg18: 'rgba(10, 132, 255, 0.18)',
+    bg8: 'rgba(10, 132, 255, 0.08)',
   },
   evacuate: {
     label: 'Evacuate',
     color: 'var(--color-red)',
-    tint: 'var(--color-red-tint)',
-    softTint: 'rgba(255, 69, 58, 0.1)',
-    barColor: 'rgba(255, 69, 58, 0.6)',
-    Icon: IconExitArrow,
+    bg18: 'rgba(255, 69, 58, 0.18)',
+    bg8: 'rgba(255, 69, 58, 0.08)',
   },
   shelter: {
     label: 'Shelter',
     color: 'var(--color-green)',
-    tint: 'var(--color-green-tint)',
-    softTint: 'rgba(48, 209, 88, 0.1)',
-    barColor: 'rgba(48, 209, 88, 0.6)',
-    Icon: IconHouse,
+    bg18: 'rgba(48, 209, 88, 0.18)',
+    bg8: 'rgba(48, 209, 88, 0.08)',
   },
   roads: {
     label: 'Roads',
     color: 'var(--color-orange)',
-    tint: 'var(--color-orange-tint)',
-    softTint: 'rgba(255, 159, 10, 0.1)',
-    barColor: 'rgba(255, 159, 10, 0.6)',
-    Icon: IconBarrier,
+    bg18: 'rgba(255, 159, 10, 0.18)',
+    bg8: 'rgba(255, 159, 10, 0.08)',
   },
   monitor: {
     label: 'Monitor',
-    color: 'var(--color-monitor)',
-    tint: 'var(--color-monitor-tint)',
-    softTint: 'rgba(126, 154, 138, 0.1)',
-    barColor: 'rgba(126, 154, 138, 0.6)',
-    Icon: IconEye,
+    color: 'var(--color-ink-secondary)',
+    bg18: 'rgba(142, 142, 147, 0.18)',
+    bg8: 'rgba(142, 142, 147, 0.08)',
   },
   other: {
     label: 'Action',
     color: 'var(--color-ink-secondary)',
-    tint: 'rgba(142, 142, 147, 0.14)',
-    softTint: 'rgba(142, 142, 147, 0.08)',
-    barColor: 'rgba(142, 142, 147, 0.6)',
-    Icon: IconInfo,
+    bg18: 'rgba(142, 142, 147, 0.18)',
+    bg8: 'rgba(142, 142, 147, 0.08)',
   },
 };
 
-const FILTER_ORDER: ActionCategory[] = ['medical', 'evacuate', 'shelter', 'roads', 'monitor'];
+function shortName(text: string): string {
+  return text
+    .replace(/Lokmanya Tilak Municipal General Hospital \(Sion Hospital\)/g, 'Sion Hospital')
+    .replace(/K\.\s*J\.\s*Somaiya Hospital & Research Centre/g, 'KJ Somaiya');
+}
+
+function cleanReason(text: string): string {
+  return text
+    .replace(/[;,]?\s*\b[\d,]+\s+residents?\s+affected\s*\.?$/i, '')
+    .trim();
+}
 
 const firstSentence = (text: string): string => {
   const match = text.match(/^.+?[.!?](?=\s|$)/);
@@ -112,8 +89,6 @@ const getCitizenStatusMeta = (status: 'OK' | 'REROUTED' | 'CUT_OFF') => {
       label: 'Cut off',
       color: 'var(--color-red)',
       tint: 'var(--color-red-tint)',
-      softTint: 'rgba(255, 69, 58, 0.08)',
-      Icon: IconAlertCircle,
     };
   }
   if (status === 'REROUTED') {
@@ -121,17 +96,26 @@ const getCitizenStatusMeta = (status: 'OK' | 'REROUTED' | 'CUT_OFF') => {
       label: 'Rerouting',
       color: 'var(--color-orange)',
       tint: 'var(--color-orange-tint)',
-      softTint: 'rgba(255, 159, 10, 0.08)',
-      Icon: IconAlertTriangle,
     };
   }
   return {
     label: 'Clear',
     color: 'var(--color-green)',
     tint: 'var(--color-green-tint)',
-    softTint: 'rgba(48, 209, 88, 0.08)',
-    Icon: IconCheckCircle,
   };
+};
+
+const factIconProps = {
+  width: 14,
+  height: 14,
+  viewBox: '0 0 24 24',
+  fill: 'none',
+  stroke: 'currentColor',
+  strokeWidth: 1.75,
+  strokeLinecap: 'round' as const,
+  strokeLinejoin: 'round' as const,
+  'aria-hidden': true as const,
+  className: 'shrink-0',
 };
 
 export const PlanPanel: React.FC<PlanPanelProps> = ({
@@ -141,36 +125,16 @@ export const PlanPanel: React.FC<PlanPanelProps> = ({
   error = null,
   zoneStatus = 'OK',
 }) => {
-  const [activeFilter, setActiveFilter] = useState<ActionCategory | null>(null);
-
   const currentMode = mode || plan?.mode || 'authority';
   const isAuthorityMode = currentMode === 'authority';
   const isPlanModeMatch = plan && plan.mode === currentMode;
-
-  const actions = plan && plan.mode === 'authority' ? plan.actions || [] : [];
-
-  const maxPeople = useMemo(() => {
-    let max = 0;
-    for (const act of actions) {
-      if (act.est_people > max) max = act.est_people;
-    }
-    return max;
-  }, [actions]);
-
-  const filteredActions = useMemo(() => {
-    if (!activeFilter) return actions;
-    return actions.filter((act) => actionKind(act.action) === activeFilter);
-  }, [actions, activeFilter]);
-
-  const topActionRank = actions.length > 0 ? actions[0].rank : null;
 
   if (loading && (!plan || !isPlanModeMatch)) {
     return (
       <div className="flex flex-col flex-1 min-h-0 overflow-hidden">
         <div className="flex items-center justify-between mb-3 shrink-0">
-          <h2 className="text-[17px] font-semibold text-[var(--color-ink)] leading-tight flex items-center gap-2">
-            <IconClipboardList size={16} className="text-[var(--color-blue)] shrink-0" />
-            <span>{isAuthorityMode ? 'Action plan' : 'Safety advisory'}</span>
+          <h2 className="text-[17px] font-semibold text-[var(--color-ink)] leading-tight">
+            {isAuthorityMode ? 'Action plan' : 'Safety advisory'}
           </h2>
           <span className="text-[12px] text-[var(--color-ink-secondary)]">
             Loading...
@@ -187,9 +151,8 @@ export const PlanPanel: React.FC<PlanPanelProps> = ({
     return (
       <div className="flex flex-col flex-1 min-h-0 overflow-hidden">
         <div className="flex items-center justify-between mb-3 shrink-0">
-          <h2 className="text-[17px] font-semibold text-[var(--color-ink)] leading-tight flex items-center gap-2">
-            <IconClipboardList size={16} className="text-[var(--color-blue)] shrink-0" />
-            <span>{isAuthorityMode ? 'Action plan' : 'Safety advisory'}</span>
+          <h2 className="text-[17px] font-semibold text-[var(--color-ink)] leading-tight">
+            {isAuthorityMode ? 'Action plan' : 'Safety advisory'}
           </h2>
           <span className="text-[12px] font-medium px-2 py-0.5 rounded-full bg-[var(--color-severe-tint)] text-[var(--color-severe)]">
             Error
@@ -212,15 +175,13 @@ export const PlanPanel: React.FC<PlanPanelProps> = ({
 
   const isLLM = plan.source === 'llm';
   const statusMeta = getCitizenStatusMeta(zoneStatus);
-  const StatusIcon = statusMeta.Icon;
 
   return (
     <div className="flex flex-col flex-1 min-h-0 overflow-hidden">
-      {/* Header */}
-      <div className="flex items-center justify-between gap-2 mb-2.5 shrink-0">
-        <h2 className="text-[17px] font-semibold text-[var(--color-ink)] leading-tight flex items-center gap-2">
-          <IconClipboardList size={16} className="text-[var(--color-blue)] shrink-0" />
-          <span>{plan.mode === 'authority' ? 'Action plan' : 'Safety advisory'}</span>
+      {/* Header (plain text section title) */}
+      <div className="flex items-center justify-between gap-2 mb-3 shrink-0">
+        <h2 className="text-[17px] font-semibold text-[var(--color-ink)] leading-tight">
+          {plan.mode === 'authority' ? 'Action plan' : 'Safety advisory'}
         </h2>
         <div className="flex items-center gap-2 shrink-0">
           {loading && (
@@ -228,9 +189,8 @@ export const PlanPanel: React.FC<PlanPanelProps> = ({
               Updating...
             </span>
           )}
-          <span className="inline-flex items-center gap-1 text-[12px] font-medium px-2 py-0.5 rounded-full bg-[var(--color-raised)] text-[var(--color-ink-secondary)]">
-            <IconGear size={12} className="shrink-0" />
-            <span>{isLLM ? 'AI-assisted' : 'Rule-based'}</span>
+          <span className="text-[12px] font-medium px-2 py-0.5 rounded-full bg-[var(--color-raised)] text-[var(--color-ink-secondary)]">
+            {isLLM ? 'AI-assisted' : 'Rule-based'}
           </span>
         </div>
       </div>
@@ -242,253 +202,195 @@ export const PlanPanel: React.FC<PlanPanelProps> = ({
         </p>
       )}
 
-      {/* Authority filter chips row above scrollable list */}
-      {plan.mode === 'authority' && actions.length > 0 && (
-        <div
-          className="flex flex-wrap items-center gap-1.5 mb-3 shrink-0"
-          role="group"
-          aria-label="Filter actions by category"
-        >
-          {FILTER_ORDER.map((cat) => {
-            const meta = CATEGORY_META[cat];
-            const isSelected = activeFilter === cat;
-            const ChipIcon = meta.Icon;
-            return (
-              <button
-                key={cat}
-                type="button"
-                aria-pressed={isSelected}
-                onClick={() => setActiveFilter((prev) => (prev === cat ? null : cat))}
-                className="inline-flex items-center gap-1 px-2 py-1 rounded-full text-[12px] font-medium transition-opacity"
-                style={{
-                  backgroundColor: isSelected ? meta.tint : 'var(--color-raised)',
-                  color: isSelected ? meta.color : 'var(--color-ink-secondary)',
-                  boxShadow: isSelected ? `inset 0 0 0 1px ${meta.color}` : 'none',
-                }}
-              >
-                <span style={{ color: meta.color }} className="flex items-center">
-                  <ChipIcon size={12} />
-                </span>
-                <span>{meta.label}</span>
-              </button>
-            );
-          })}
-        </div>
-      )}
-
       {/* Scrollable list / content */}
       <div className="flex-1 min-h-0 overflow-y-auto pr-1">
         {plan.mode === 'authority' ? (
           <div className="space-y-3">
             {plan.summary && (
-              <p className="text-[13px] text-[var(--color-ink-secondary)] leading-relaxed">
-                {firstSentence(plan.summary)}
+              <p
+                className="text-[13px] text-[var(--color-ink-secondary)] leading-relaxed"
+                style={{ overflowWrap: 'anywhere' }}
+              >
+                {shortName(firstSentence(plan.summary))}
               </p>
             )}
 
-            {filteredActions.length === 0 ? (
-              <div className="py-6 text-center text-[13px] text-[var(--color-ink-secondary)]">
-                No actions in this category.{' '}
-                <button
-                  type="button"
-                  onClick={() => setActiveFilter(null)}
-                  className="text-[var(--color-accent)] font-medium hover:underline"
-                >
-                  Clear filter
-                </button>
-              </div>
-            ) : (
-              <ol className="space-y-2.5 pb-1">
-                {filteredActions.map((act) => {
-                  const cat = actionKind(act.action);
-                  const meta = CATEGORY_META[cat];
-                  const CatIcon = meta.Icon;
-                  const isTopPriority = act.rank === topActionRank;
-                  const sharePct =
-                    maxPeople > 0 && act.est_people > 0
-                      ? Math.max(4, Math.min(100, Math.round((act.est_people / maxPeople) * 100)))
-                      : 0;
+            <ol className="pb-1">
+              {plan.actions &&
+                plan.actions.map((act, index) => {
+                  const meta = CATEGORY_META[actionKind(act.action)];
+                  const isFirst = index === 0;
+                  const displayTarget = shortName(act.target || '');
+                  const displayReason = cleanReason(shortName(act.reason || ''));
+                  const detailText =
+                    displayTarget && displayReason
+                      ? `${displayTarget}: ${displayReason}`
+                      : displayTarget || displayReason;
 
                   return (
                     <li
                       key={act.rank}
-                      className="rounded-r-[8px] px-3 py-2.5 space-y-2"
-                      style={{
-                        borderLeft: `3px solid ${meta.color}`,
-                        backgroundColor: isTopPriority ? meta.softTint : 'transparent',
-                      }}
+                      className={`grid grid-cols-[32px_minmax(0,1fr)_64px] gap-x-2 items-start ${
+                        isFirst
+                          ? 'rounded-[12px] p-3 mb-1'
+                          : index === 1
+                          ? 'py-3.5'
+                          : 'py-3.5 border-t border-[var(--color-divider)]'
+                      }`}
+                      style={isFirst ? { backgroundColor: meta.bg8 } : undefined}
                     >
-                      <div className="flex items-start gap-2.5">
-                        <span className="tabular-nums text-[12px] font-medium text-[var(--color-ink-secondary)] w-3.5 text-center mt-1 shrink-0">
+                      {/* Column 1: 32px rank badge */}
+                      <div className="flex justify-start pt-0.5">
+                        <span
+                          className="w-6 h-6 rounded-full flex items-center justify-center text-[12px] font-semibold tabular-nums leading-none"
+                          style={{
+                            backgroundColor: meta.bg18,
+                            color: meta.color,
+                          }}
+                        >
                           {act.rank}
                         </span>
-
-                        <span
-                          className="w-7 h-7 rounded-full flex items-center justify-center shrink-0 mt-0.5"
-                          style={{ backgroundColor: meta.tint, color: meta.color }}
-                        >
-                          <CatIcon size={15} />
-                        </span>
-
-                        <div className="flex-1 min-w-0">
-                          <div className="flex items-start justify-between gap-2">
-                            <span
-                              className={`font-medium text-[var(--color-ink)] leading-snug ${
-                                isTopPriority ? 'text-[15px]' : 'text-[13.5px]'
-                              }`}
-                            >
-                              {act.action}
-                            </span>
-                            {act.est_people > 0 && (
-                              <span
-                                className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[var(--color-raised)] text-[var(--color-ink-secondary)] tabular-nums text-[12px] shrink-0"
-                                title={`${act.est_people.toLocaleString()} estimated people affected`}
-                              >
-                                <IconPeople size={12} />
-                                <span>{formatCompactPeople(act.est_people)}</span>
-                              </span>
-                            )}
-                          </div>
-
-                          <div className="flex flex-wrap items-center gap-1.5 mt-1">
-                            {isTopPriority && (
-                              <span
-                                className="text-[11px] font-semibold px-1.5 py-0.5 rounded-[5px]"
-                                style={{ backgroundColor: meta.tint, color: meta.color }}
-                              >
-                                Top priority
-                              </span>
-                            )}
-                            <span
-                              className="inline-flex items-center gap-1 text-[11px] font-medium px-1.5 py-0.5 rounded-full"
-                              style={{ backgroundColor: meta.tint, color: meta.color }}
-                            >
-                              <span>{meta.label}</span>
-                            </span>
-                          </div>
-
-                          <div className="text-[12.5px] text-[var(--color-ink-secondary)] mt-1 leading-snug">
-                            {act.target}
-                            {act.reason ? ` — ${act.reason}` : ''}
-                          </div>
-                        </div>
                       </div>
 
-                      {/* Thin share-of-max-population bar */}
-                      <div className="pl-[52px]">
-                        <div className="h-[3px] w-full rounded-full bg-[var(--color-raised)] overflow-hidden">
-                          <div
-                            className="h-full rounded-full transition-all duration-300"
-                            style={{
-                              width: `${sharePct}%`,
-                              backgroundColor: meta.barColor,
-                            }}
-                          />
+                      {/* Column 2: flexible text column (no truncation) */}
+                      <div className="min-w-0 space-y-0.5" style={{ overflowWrap: 'anywhere' }}>
+                        <div className="text-[15px] font-semibold text-[var(--color-ink)] leading-snug">
+                          {shortName(act.action)}
                         </div>
+                        <div
+                          className="text-[12px] font-medium leading-snug flex flex-wrap items-center gap-x-2"
+                          style={{ color: meta.color }}
+                        >
+                          <span>{meta.label}</span>
+                          {isFirst && (
+                            <span className="text-[12px] font-medium">
+                              · Top priority
+                            </span>
+                          )}
+                        </div>
+                        {detailText && (
+                          <div className="text-[13px] text-[var(--color-ink-secondary)] leading-snug pt-0.5">
+                            {detailText}
+                          </div>
+                        )}
+                      </div>
+
+                      {/* Column 3: 64px people column, right-aligned */}
+                      <div className="text-right pt-0.5">
+                        {act.est_people > 0 && (
+                          <>
+                            <div className="text-[15px] font-semibold text-[var(--color-ink)] tabular-nums leading-tight">
+                              {formatCompactPeople(act.est_people)}
+                            </div>
+                            <div className="text-[11px] text-[var(--color-ink-secondary)] leading-tight mt-0.5">
+                              people
+                            </div>
+                          </>
+                        )}
                       </div>
                     </li>
                   );
                 })}
-              </ol>
-            )}
+            </ol>
           </div>
         ) : (
           <div className="space-y-5 pb-1">
-            {/* Message callout with status-tinted bg, 3px left bar, and status pill */}
             <div className="space-y-2">
               <div className="flex items-center justify-between gap-2">
-                <div className="text-[15px] font-semibold text-[var(--color-ink)]">
-                  {plan.zone}
+                <div className="text-[14px] font-semibold text-[var(--color-ink)]">
+                  {shortName(plan.zone)}
                 </div>
                 <span
-                  className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[12px] font-medium shrink-0"
+                  className="px-2.5 py-0.5 rounded-full text-[12px] font-medium shrink-0"
                   style={{ backgroundColor: statusMeta.tint, color: statusMeta.color }}
                 >
-                  <StatusIcon size={13} />
-                  <span>{statusMeta.label}</span>
+                  {statusMeta.label}
                 </span>
               </div>
               <p
-                className="text-[13.5px] text-[var(--color-ink)] leading-relaxed rounded-r-[8px] px-3.5 py-3"
+                className="text-[14px] text-[var(--color-ink)] leading-relaxed bg-[var(--color-raised)] rounded-r-[8px] px-3.5 py-3"
                 style={{
-                  backgroundColor: statusMeta.softTint,
                   borderLeft: `3px solid ${statusMeta.color}`,
+                  overflowWrap: 'anywhere',
                 }}
               >
-                {plan.message.replace(/^[\u26A0-\u26FF\u{1F300}-\u{1FAFF}\uFE0F]+\s*/u, '')}
+                {shortName(
+                  plan.message.replace(/^[\u26A0-\u26FF\u{1F300}-\u{1FAFF}\uFE0F]+\s*/u, '')
+                )}
               </p>
             </div>
 
-            {/* Three facts with coloured icon chips */}
-            <dl className="space-y-3 text-[13px]">
-              <div className="flex items-start gap-3">
-                <span
-                  className="w-7 h-7 rounded-full flex items-center justify-center shrink-0 mt-0.5"
-                  style={{
-                    backgroundColor: 'var(--color-blue-tint)',
-                    color: 'var(--color-blue)',
-                  }}
+            <dl className="divide-y divide-[var(--color-divider)] border-t border-[var(--color-divider)] text-[13px]">
+              <div className="py-2.5 grid grid-cols-[136px_1fr] gap-3 items-baseline">
+                <dt className="text-[var(--color-ink-secondary)] flex items-center gap-1.5">
+                  <span style={{ color: 'var(--color-blue)' }} className="flex items-center">
+                    <svg {...factIconProps}>
+                      <path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6V3z" />
+                    </svg>
+                  </span>
+                  <span>Nearest hospital</span>
+                </dt>
+                <dd
+                  className="text-[var(--color-ink)] font-medium"
+                  style={{ overflowWrap: 'anywhere' }}
                 >
-                  <IconHospitalCross size={14} />
-                </span>
-                <div className="min-w-0">
-                  <dt className="text-[12px] text-[var(--color-ink-secondary)]">
-                    Nearest hospital
-                  </dt>
-                  <dd className="text-[var(--color-ink)] font-medium mt-0.5">
-                    {plan.facts?.nearest_hospital || 'None accessible'}
-                  </dd>
-                </div>
+                  {plan.facts?.nearest_hospital
+                    ? shortName(plan.facts.nearest_hospital)
+                    : 'None accessible'}
+                </dd>
               </div>
 
-              <div className="flex items-start gap-3">
-                <span
-                  className="w-7 h-7 rounded-full flex items-center justify-center shrink-0 mt-0.5"
-                  style={{
-                    backgroundColor: 'var(--color-green-tint)',
-                    color: 'var(--color-green)',
-                  }}
+              <div className="py-2.5 grid grid-cols-[136px_1fr] gap-3 items-baseline">
+                <dt className="text-[var(--color-ink-secondary)] flex items-center gap-1.5">
+                  <span style={{ color: 'var(--color-green)' }} className="flex items-center">
+                    <svg {...factIconProps}>
+                      <path d="M3 10.5L12 3l9 7.5" />
+                      <path d="M5 9.5V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.5" />
+                      <path d="M9.5 21v-6h5v6" />
+                    </svg>
+                  </span>
+                  <span>Nearest shelter</span>
+                </dt>
+                <dd
+                  className="text-[var(--color-ink)] font-medium"
+                  style={{ overflowWrap: 'anywhere' }}
                 >
-                  <IconHouse size={14} />
-                </span>
-                <div className="min-w-0">
-                  <dt className="text-[12px] text-[var(--color-ink-secondary)]">
-                    Nearest shelter
-                  </dt>
-                  <dd className="text-[var(--color-ink)] font-medium mt-0.5">
-                    {plan.facts?.nearest_shelter || 'None designated'}
-                  </dd>
-                </div>
+                  {plan.facts?.nearest_shelter
+                    ? shortName(plan.facts.nearest_shelter)
+                    : 'None designated'}
+                </dd>
               </div>
 
-              <div className="flex items-start gap-3">
-                <span
-                  className="w-7 h-7 rounded-full flex items-center justify-center shrink-0 mt-0.5"
-                  style={{
-                    backgroundColor: 'var(--color-orange-tint)',
-                    color: 'var(--color-orange)',
-                  }}
+              <div className="py-2.5 grid grid-cols-[136px_1fr] gap-3 items-baseline">
+                <dt className="text-[var(--color-ink-secondary)] flex items-center gap-1.5">
+                  <span style={{ color: 'var(--color-orange)' }} className="flex items-center">
+                    <svg {...factIconProps}>
+                      <rect x="2" y="7" width="20" height="7" rx="1.5" />
+                      <line x1="6" y1="14" x2="6" y2="20" />
+                      <line x1="18" y1="14" x2="18" y2="20" />
+                      <line x1="8" y1="7" x2="5.5" y2="14" />
+                      <line x1="14" y1="7" x2="11.5" y2="14" />
+                      <line x1="19.5" y1="7" x2="17" y2="14" />
+                    </svg>
+                  </span>
+                  <span>Closed roads</span>
+                </dt>
+                <dd
+                  className="text-[var(--color-ink)]"
+                  style={{ overflowWrap: 'anywhere' }}
                 >
-                  <IconBarrier size={14} />
-                </span>
-                <div className="min-w-0">
-                  <dt className="text-[12px] text-[var(--color-ink-secondary)]">
-                    Closed roads
-                  </dt>
-                  <dd className="text-[var(--color-ink)] mt-0.5">
-                    {plan.facts?.closed_roads && plan.facts.closed_roads.length > 0 ? (
-                      <ul className="space-y-1">
-                        {plan.facts.closed_roads.map((r, i) => (
-                          <li key={i} className="leading-snug">
-                            {r}
-                          </li>
-                        ))}
-                      </ul>
-                    ) : (
-                      <span>No flooded road closures reported</span>
-                    )}
-                  </dd>
-                </div>
+                  {plan.facts?.closed_roads && plan.facts.closed_roads.length > 0 ? (
+                    <ul className="space-y-1">
+                      {plan.facts.closed_roads.map((r, i) => (
+                        <li key={i} className="leading-snug">
+                          {shortName(r)}
+                        </li>
+                      ))}
+                    </ul>
+                  ) : (
+                    <span>No flooded road closures reported</span>
+                  )}
+                </dd>
               </div>
             </dl>
           </div>

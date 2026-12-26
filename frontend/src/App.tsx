@@ -224,11 +224,7 @@ export const App: React.FC = () => {
   // Keep previous simulation visible while recomputing
   const currentSim = simulation || previousSimulation.current;
 
-  // Derive selected zone status for citizen advisory highlight (read-only)
-  const selectedZoneStatus =
-    currentSim?.cascade.zones.find((z) => z.id === selectedZone)?.status ?? 'OK';
-
-  // Faint severity tint + 3px left bar for hero block
+  // Severity colour for the 3px left accent bar on the hero block (no background tint)
   const riskLevelLower = (currentSim?.risk?.level || 'Low').toLowerCase();
   const heroColor =
     riskLevelLower === 'severe'
@@ -238,14 +234,10 @@ export const App: React.FC = () => {
       : riskLevelLower === 'moderate'
       ? 'var(--color-moderate)'
       : 'var(--color-low)';
-  const heroBg =
-    riskLevelLower === 'severe'
-      ? 'var(--color-severe-soft)'
-      : riskLevelLower === 'high'
-      ? 'var(--color-high-soft)'
-      : riskLevelLower === 'moderate'
-      ? 'var(--color-moderate-soft)'
-      : 'var(--color-low-soft)';
+
+  // Derive selected zone status for citizen advisory highlight (read-only)
+  const selectedZoneStatus =
+    currentSim?.cascade.zones.find((z) => z.id === selectedZone)?.status ?? 'OK';
 
   return (
     <div className="fixed inset-0 h-full w-full flex flex-col bg-[var(--color-bg)] text-[var(--color-ink)] overflow-hidden font-sans">
@@ -372,26 +364,25 @@ export const App: React.FC = () => {
         <MapView region={region} simulation={currentSim} />
 
         {/* Column 3: Right Panel (~420px, single clean surface) */}
-        <aside className="w-[420px] min-w-[420px] max-w-[420px] h-full bg-[var(--color-surface)] border-l border-[var(--color-divider)] flex flex-col shrink-0 px-6 pt-5 pb-4 overflow-hidden select-none">
-          {/* Hero block: 8% severity tint + 3px left accent bar */}
-          <div
-            className="space-y-3 rounded-r-[8px] px-4 py-3.5 shrink-0"
-            style={{
-              backgroundColor: heroBg,
-              borderLeft: `3px solid ${heroColor}`,
-            }}
-          >
-            <ThreatGauge risk={currentSim?.risk} />
-            <CompareBar risk={currentSim?.risk} />
+        <aside className="w-[420px] min-w-[420px] max-w-[420px] h-full bg-[var(--color-surface)] border-l border-[var(--color-divider)] flex flex-col shrink-0 px-6 pt-6 pb-4 overflow-hidden select-none">
+          {/* Threat Hero + Single Comparison Bar (3px left accent bar, no bg tint) */}
+          <div className="pb-6 border-b border-[var(--color-divider)] shrink-0">
+            <div
+              className="space-y-4 pl-3.5"
+              style={{ borderLeft: `3px solid ${heroColor}` }}
+            >
+              <ThreatGauge risk={currentSim?.risk} />
+              <CompareBar risk={currentSim?.risk} />
+            </div>
           </div>
 
           {/* Impact row */}
-          <div className="py-5 border-b border-[var(--color-divider)] shrink-0">
+          <div className="py-6 border-b border-[var(--color-divider)] shrink-0">
             <MetricCards simulation={currentSim || undefined} />
           </div>
 
           {/* Plan panel fills remaining height with internal scroll */}
-          <div className="flex-1 min-h-0 pt-5 flex flex-col overflow-hidden">
+          <div className="flex-1 min-h-0 pt-6 flex flex-col overflow-hidden">
             <PlanPanel
               plan={plan || previousPlan.current}
               loading={planLoading || simLoading}
