@@ -6,47 +6,36 @@
 
 :root {
   /* Surfaces & structure */
-  --color-bg: #F5F6F2;
+  --color-bg: #F5F5F7;
   --color-surface: #FFFFFF;
-  --color-surface-muted: #ECEFF1;
-  --color-track: #E7EAEE;
-  --color-border: #DDE1E5;
-  --color-border-strong: #C9D0D6;
-  --shadow-card: 0 1px 2px rgba(16, 24, 40, 0.06);
-  --radius-card: 8px;
+  --color-divider: #E5E5EA;
+  --color-track: #E5E5EA;
 
   /* Ink */
-  --color-ink: #17212B;
-  --color-ink-secondary: #526071;
-  --color-ink-hint: #8A94A0;
+  --color-ink: #1D1D1F;
+  --color-ink-secondary: #6E6E73;
 
   /* Accent */
-  --color-accent: #0B5F66;
-  --color-accent-tint: rgba(11, 95, 102, 0.08);
-  --color-accent-border: rgba(11, 95, 102, 0.28);
+  --color-accent: #0071E3;
+  --color-accent-tint: rgba(0, 113, 227, 0.1);
 
-  /* Severity */
-  --color-low: #2F7D4F;
-  --color-low-tint: #EAF3EE;
-  --color-low-border: rgba(47, 125, 79, 0.3);
+  /* Severity (with 10% tints) */
+  --color-low: #248A3D;
+  --color-low-tint: rgba(36, 138, 61, 0.1);
 
-  --color-moderate: #B7791F;
-  --color-moderate-tint: #F8F2E7;
-  --color-moderate-border: rgba(183, 121, 31, 0.32);
+  --color-moderate: #B25000;
+  --color-moderate-tint: rgba(178, 80, 0, 0.1);
 
-  --color-high: #C2410C;
-  --color-high-tint: #FAEEE9;
-  --color-high-border: rgba(194, 65, 12, 0.3);
+  --color-high: #C93400;
+  --color-high-tint: rgba(201, 52, 0, 0.1);
 
-  --color-severe: #B42318;
-  --color-severe-tint: #FDECEA;
-  --color-severe-border: rgba(180, 35, 24, 0.3);
+  --color-severe: #D70015;
+  --color-severe-tint: rgba(215, 0, 21, 0.1);
 
-  /* Map overlay colours */
-  --color-map-road: #9AA4AF;
-  --color-map-closed: #D92D20;
-  --color-map-flood: #2E90FA;
-  --color-map-reroute: #2F7D4F;
+  /* Map overlays */
+  --color-map-closed: #D70015;
+  --color-map-flood: #0071E3;
+  --color-map-reroute: #248A3D;
 }
 
 *, *::before, *::after {
@@ -63,26 +52,26 @@ body,
   overflow: hidden;
   background-color: var(--color-bg);
   color: var(--color-ink);
-  font-family: "IBM Plex Sans", system-ui, -apple-system, sans-serif;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Inter", system-ui, "Segoe UI", Roboto, sans-serif;
+  font-size: 14px;
+  line-height: 1.45;
   color-scheme: light;
   -webkit-font-smoothing: antialiased;
+  font-synthesis: none;
 }
 
-.font-numeric {
-  font-family: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+.tabular-nums {
   font-variant-numeric: tabular-nums;
 }
 
 .section-label {
-  font-size: 11px;
-  font-weight: 600;
-  line-height: 1.25;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.3;
   color: var(--color-ink-secondary);
 }
 
-/* Visible keyboard focus rings (2px teal) */
+/* Keyboard focus ring */
 button:focus-visible,
 select:focus-visible,
 input:focus-visible,
@@ -91,7 +80,7 @@ a:focus-visible {
   outline-offset: 2px;
 }
 
-/* Subtle light scrollbar for plan list */
+/* Quiet scrollbar */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
@@ -102,21 +91,21 @@ a:focus-visible {
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #C9D0D6;
+  background: #D1D1D6;
   border-radius: 3px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #9AA4AF;
+  background: #AEAEB2;
 }
 
-/* Custom flat range slider (track visual rendered underneath for cross-browser solid fill) */
+/* Minimal range slider */
 .cg-slider {
   -webkit-appearance: none;
   appearance: none;
   background: transparent;
   width: 100%;
-  height: 16px;
+  height: 18px;
   margin: 0;
   padding: 0;
   cursor: pointer;
@@ -153,10 +142,10 @@ a:focus-visible {
   height: 16px;
   border-radius: 50%;
   background: #FFFFFF;
-  border: 2px solid var(--color-accent);
+  border: 1px solid rgba(0, 0, 0, 0.14);
   margin-top: -6px;
   cursor: pointer;
-  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.14);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.16);
 }
 
 .cg-slider::-moz-range-thumb {
@@ -164,9 +153,9 @@ a:focus-visible {
   height: 16px;
   border-radius: 50%;
   background: #FFFFFF;
-  border: 2px solid var(--color-accent);
+  border: 1px solid rgba(0, 0, 0, 0.14);
   cursor: pointer;
-  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.14);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.16);
 }
 
 .cg-slider:focus-visible::-webkit-slider-thumb {
@@ -177,70 +166,65 @@ a:focus-visible {
   box-shadow: 0 0 0 2px #FFFFFF, 0 0 0 4px var(--color-accent);
 }
 
-.cg-slider--amber::-webkit-slider-thumb {
-  border-color: var(--color-accent);
-}
-
-/* Leaflet light container */
+/* Receded light map basemap */
 .leaflet-container {
-  background-color: #ECEEE9 !important;
-  font-family: "IBM Plex Sans", system-ui, -apple-system, sans-serif;
+  background-color: #F5F5F7 !important;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Inter", system-ui, "Segoe UI", Roboto, sans-serif;
 }
 
-/* Very light desaturation applied to OpenStreetMap tile pane only */
 .leaflet-tile-pane {
-  filter: grayscale(0.45) contrast(0.95);
+  filter: grayscale(1) contrast(0.85) brightness(1.06) opacity(0.75);
 }
 
-/* Leaflet attribution clean light styling */
 .leaflet-control-attribution {
-  background: rgba(255, 255, 255, 0.92) !important;
+  background: rgba(255, 255, 255, 0.9) !important;
   color: var(--color-ink-secondary) !important;
-  border-top: 1px solid var(--color-border);
-  border-left: 1px solid var(--color-border);
-  font-size: 10px !important;
+  font-size: 11px !important;
   padding: 2px 6px !important;
+  border-top-left-radius: 6px;
 }
 
 .leaflet-control-attribution a {
-  color: var(--color-accent) !important;
+  color: var(--color-ink-secondary) !important;
+  text-decoration: underline;
 }
 
-/* Light tooltips and popups */
 .leaflet-tooltip {
   background: var(--color-surface) !important;
   color: var(--color-ink) !important;
-  border: 1px solid var(--color-border-strong) !important;
-  border-radius: 6px !important;
-  box-shadow: 0 1px 3px rgba(16, 24, 40, 0.1) !important;
-  padding: 6px 8px !important;
+  border: 1px solid var(--color-divider) !important;
+  border-radius: 8px !important;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08) !important;
+  padding: 6px 10px !important;
+  font-size: 12px !important;
 }
 
 .leaflet-tooltip-top::before {
-  border-top-color: var(--color-border-strong) !important;
+  border-top-color: var(--color-surface) !important;
 }
 
 .leaflet-popup-content-wrapper {
   background: var(--color-surface) !important;
   color: var(--color-ink) !important;
-  border: 1px solid var(--color-border) !important;
-  border-radius: 8px !important;
-  box-shadow: 0 2px 6px rgba(16, 24, 40, 0.12) !important;
+  border: 1px solid var(--color-divider) !important;
+  border-radius: 10px !important;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1) !important;
 }
 
 .leaflet-popup-tip {
   background: var(--color-surface) !important;
 }
 
-/* Custom divIcon badges reset */
+/* Custom divIcon reset */
 .leaflet-div-icon,
-.custom-hospital-marker {
+.custom-hospital-marker,
+.custom-zone-dot {
   background: transparent !important;
   border: none !important;
   overflow: visible !important;
 }
 
-/* Hospital Marker Label Positioning (preserves LABEL_POSITIONS offsets) */
+/* Hospital Marker — 22px circular "H" marker + optional positioned label */
 .hospital-marker-root {
   position: relative;
   width: 0;
@@ -248,94 +232,38 @@ a:focus-visible {
   pointer-events: none;
 }
 
-.hospital-marker-dot {
+.hospital-circle {
   position: absolute;
-  width: 7px;
-  height: 7px;
+  width: 22px;
+  height: 22px;
+  left: -11px;
+  top: -11px;
   border-radius: 50%;
-  top: -3.5px;
-  left: -3.5px;
-  border: 1.5px solid #FFFFFF;
-  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.25);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #FFFFFF;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1;
+  border: 2px solid #FFFFFF;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.22);
+  pointer-events: auto;
+  cursor: pointer;
   z-index: 2;
 }
 
-.hospital-leader-line {
-  position: absolute;
-  background-color: #8A94A0;
-  pointer-events: none;
-  z-index: 1;
-}
-
-.is-isolated .hospital-leader-line {
-  background-color: var(--color-severe);
-}
-
-.is-operational .hospital-leader-line {
-  background-color: var(--color-low);
-}
-
-/* 10px offset and 1px leader line for each position */
-.label-right .hospital-leader-line {
-  left: 0;
-  top: 0;
-  width: 10px;
-  height: 1px;
-}
-.label-right .hospital-marker-pill {
-  left: 10px;
-  top: 0;
-  transform: translateY(-50%);
-}
-
-.label-left .hospital-leader-line {
-  right: 0;
-  top: 0;
-  width: 10px;
-  height: 1px;
-}
-.label-left .hospital-marker-pill {
-  right: 10px;
-  top: 0;
-  transform: translateY(-50%);
-}
-
-.label-above .hospital-leader-line {
-  left: 0;
-  bottom: 0;
-  width: 1px;
-  height: 10px;
-}
-.label-above .hospital-marker-pill {
-  bottom: 10px;
-  left: 0;
-  transform: translateX(-50%);
-}
-
-.label-below .hospital-leader-line {
-  left: 0;
-  top: 0;
-  width: 1px;
-  height: 10px;
-}
-.label-below .hospital-marker-pill {
-  top: 10px;
-  left: 0;
-  transform: translateX(-50%);
-}
-
-/* Compact light hospital label pill */
 .hospital-marker-pill {
   position: absolute;
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  background: var(--color-surface);
-  padding: 2px 6px 2px 3px;
-  border-radius: 6px;
-  border: 1px solid var(--color-border-strong);
-  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.12);
-  font-size: 11px;
+  gap: 6px;
+  background: #FFFFFF;
+  padding: 3px 8px;
+  border-radius: 9999px;
+  border: 1px solid var(--color-divider);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.12);
+  font-size: 12px;
   white-space: nowrap;
   user-select: none;
   cursor: pointer;
@@ -343,45 +271,68 @@ a:focus-visible {
   z-index: 3;
 }
 
-.is-isolated .hospital-marker-pill {
-  border-color: var(--color-severe);
+/* Show label strictly on hover for non-isolated markers when "Show all names" is off */
+.hospital-marker-root.label-hover-only .hospital-marker-pill {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.12s ease;
 }
 
-.hospital-badge-icon {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 15px;
-  height: 15px;
-  border-radius: 3px;
-  color: #FFFFFF;
-  font-weight: 600;
-  font-size: 10px;
-  flex-shrink: 0;
-  line-height: 1;
-  font-family: "IBM Plex Sans", system-ui, -apple-system, sans-serif;
+.hospital-marker-root.label-hover-only:hover .hospital-marker-pill,
+.leaflet-marker-icon:hover .hospital-marker-root.label-hover-only .hospital-marker-pill {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* Label offset anchored outside the 22px circle (11px radius + 6px gap) */
+.label-right .hospital-marker-pill {
+  left: 17px;
+  top: 0;
+  transform: translateY(-50%);
+}
+
+.label-left .hospital-marker-pill {
+  right: 17px;
+  top: 0;
+  transform: translateY(-50%);
+}
+
+.label-above .hospital-marker-pill {
+  bottom: 17px;
+  left: 0;
+  transform: translateX(-50%);
+}
+
+.label-below .hospital-marker-pill {
+  top: 17px;
+  left: 0;
+  transform: translateX(-50%);
 }
 
 .hospital-short-name {
   color: var(--color-ink);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 500;
-  white-space: nowrap;
   line-height: 1.1;
-  font-family: "IBM Plex Sans", system-ui, -apple-system, sans-serif;
+  white-space: nowrap;
 }
 
 .hospital-isolated-tag {
   background: var(--color-severe-tint);
   color: var(--color-severe);
-  border: 1px solid var(--color-severe-border);
-  font-size: 9px;
-  font-weight: 600;
-  padding: 1px 4px;
-  border-radius: 3px;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+  font-size: 12px;
+  font-weight: 500;
+  padding: 0 5px;
+  border-radius: 9999px;
+  line-height: 1.3;
   white-space: nowrap;
-  line-height: 1.1;
-  font-family: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+/* 10px Zone dot */
+.zone-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  border: 1.5px solid #FFFFFF;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
 }

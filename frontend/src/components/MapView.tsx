@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   MapContainer,
   TileLayer,
@@ -51,23 +51,22 @@ const createHospitalIcon = (
   id: string,
   name: string,
   isIsolated: boolean,
-  position: LabelPosition = 'right'
+  position: LabelPosition = 'right',
+  showAllNames: boolean
 ) => {
   const shortName = getShortHospitalName(id, name);
-  const badgeColor = isIsolated ? '#B42318' : '#2F7D4F';
-  const statusClass = isIsolated ? 'is-isolated' : 'is-operational';
+  const badgeColor = isIsolated ? '#D70015' : '#248A3D';
   const positionClass = `label-${position}`;
+  const visibilityClass = isIsolated || showAllNames ? 'label-visible' : 'label-hover-only';
 
   const html = `
-    <div class="hospital-marker-root ${statusClass} ${positionClass}">
-      <div class="hospital-marker-dot" style="background: ${badgeColor};"></div>
-      <div class="hospital-leader-line"></div>
+    <div class="hospital-marker-root ${positionClass} ${visibilityClass}">
+      <div class="hospital-circle" style="background: ${badgeColor};">H</div>
       <div class="hospital-marker-pill">
-        <span class="hospital-badge-icon" style="background: ${badgeColor};">H</span>
         <span class="hospital-short-name">${shortName}</span>
         ${
           isIsolated
-            ? `<span class="hospital-isolated-tag">ISOLATED</span>`
+            ? `<span class="hospital-isolated-tag">Isolated</span>`
             : ''
         }
       </div>
@@ -82,14 +81,24 @@ const createHospitalIcon = (
   });
 };
 
+const createZoneDotIcon = (color: string) =>
+  L.divIcon({
+    className: 'custom-zone-dot',
+    html: `<div class="zone-dot" style="background: ${color};"></div>`,
+    iconSize: [10, 10],
+    iconAnchor: [5, 5],
+  });
+
 interface HospitalMarkersProps {
   hospitals?: HospitalInfo[];
   simulation?: SimulateResponse | null;
+  showAllNames: boolean;
 }
 
 const HospitalMarkers: React.FC<HospitalMarkersProps> = ({
   hospitals = [],
   simulation,
+  showAllNames,
 }) => {
   if (!hospitals || hospitals.length === 0) return null;
 
@@ -123,45 +132,33 @@ const HospitalMarkers: React.FC<HospitalMarkersProps> = ({
           hospital.id,
           hospital.name,
           isIsolated,
-          position
+          position,
+          showAllNames
         );
 
         return (
           <Marker
-            key={`${hospital.id}-${isIsolated}-${position}`}
+            key={`${hospital.id}-${isIsolated}-${position}-${showAllNames}`}
             position={[hospital.lat, hospital.lon]}
             icon={icon}
             pane="hospitalsPane"
             zIndexOffset={isIsolated ? 1000 : 0}
           >
-            <Tooltip direction="top" offset={[0, -6]}>
-              <div className="font-semibold text-[11px] text-[var(--color-ink)]">
-                {hospital.name}
-              </div>
-              <div
-                className="text-[10px] font-semibold uppercase tracking-[0.04em]"
-                style={{
-                  color: isIsolated ? 'var(--color-severe)' : 'var(--color-low)',
-                }}
-              >
-                {statusObj?.status ?? 'OPERATIONAL'}
-              </div>
-            </Tooltip>
-            <Popup offset={[0, -4]}>
+            <Popup offset={[0, -6]}>
               <div className="p-0.5 font-sans">
-                <div className="font-semibold text-[12px] text-[var(--color-ink)] mb-0.5">
+                <div className="font-semibold text-[13px] text-[var(--color-ink)] mb-0.5">
                   {hospital.name}
                 </div>
                 <div
-                  className="text-[11px] font-semibold"
+                  className="text-[12px] font-medium"
                   style={{
                     color: isIsolated ? 'var(--color-severe)' : 'var(--color-low)',
                   }}
                 >
-                  Status: {statusObj?.status ?? 'OPERATIONAL'}
+                  {isIsolated ? 'Isolated' : 'Operational'}
                 </div>
                 {elevation !== undefined && elevation !== null ? (
-                  <div className="text-[11px] text-[var(--color-ink-secondary)] mt-0.5 font-numeric">
+                  <div className="text-[12px] text-[var(--color-ink-secondary)] mt-0.5 tabular-nums">
                     Elevation: {elevation} m
                   </div>
                 ) : null}
@@ -181,7 +178,6 @@ const MapController: React.FC<{ bbox?: [number, number, number, number] }> = ({
   const map = useMap();
 
   useEffect(() => {
-    // 1. Initialize custom panes with explicit z-index above tile pane (200)
     const customPanes = [
       { name: 'roadsPane', zIndex: 350 },
       { name: 'closedRoadsPane', zIndex: 360 },
@@ -199,7 +195,6 @@ const MapController: React.FC<{ bbox?: [number, number, number, number] }> = ({
       paneEl.style.zIndex = String(p.zIndex);
     }
 
-    // 2. Fit bounds to region.bbox tighter with padding [20, 20] and maxZoom 14
     const applyBounds = () => {
       map.invalidateSize();
       if (bbox && bbox.length === 4) {
@@ -224,6 +219,8 @@ const MapController: React.FC<{ bbox?: [number, number, number, number] }> = ({
 };
 
 export const MapView: React.FC<MapViewProps> = ({ region, simulation }) => {
+  const [showAllNames, setShowAllNames] = useState<boolean>(false);
+
   const west = region?.bbox?.[0] ?? 72.82;
   const south = region?.bbox?.[1] ?? 19.02;
   const east = region?.bbox?.[2] ?? 72.905;
@@ -232,47 +229,24 @@ export const MapView: React.FC<MapViewProps> = ({ region, simulation }) => {
   const centerLat = (south + north) / 2;
   const centerLon = (west + east) / 2;
 
-  // Single shared canvas renderer for high-performance vector rendering
   const canvasRenderer = useMemo(() => L.canvas({ padding: 0.5 }), []);
 
-  // Diagnostics console.log as requested
-  const roadsCount = region?.roads?.features?.length ?? 0;
-  const closedIdsCount = simulation?.flood?.closed_edge_ids?.length ?? 0;
-  const floodedNodesCount = simulation?.flood?.flooded_nodes?.length ?? 0;
-  const hospitalsCount = region?.hospitals?.length ?? 0;
-  const zonesCount = region?.zones?.length ?? 0;
-
-  console.log(
-    `[MapView] Roads: ${roadsCount}, Closed IDs: ${closedIdsCount}, Flooded nodes: ${floodedNodesCount}, Hospitals: ${hospitalsCount}, Zones: ${zonesCount}`
-  );
-
-  // Separate roads into open and closed using properties.id
+  // Use region.roads strictly to look up closed road geometry — do not render base road network
   const closedSet = useMemo(
     () => new Set(simulation?.flood?.closed_edge_ids || []),
     [simulation?.flood?.closed_edge_ids]
   );
 
-  const { openRoads, closedRoads } = useMemo(() => {
-    if (!region?.roads?.features) return { openRoads: [], closedRoads: [] };
-    const open: any[] = [];
+  const closedRoads = useMemo(() => {
+    if (!region?.roads?.features || closedSet.size === 0) return [];
     const closed: any[] = [];
     for (const f of region.roads.features) {
       if (closedSet.has(f.properties?.id)) {
         closed.push(f);
-      } else {
-        open.push(f);
       }
     }
-    return { openRoads: open, closedRoads: closed };
+    return closed;
   }, [region?.roads?.features, closedSet]);
-
-  const openRoadsGeoJSON = useMemo(
-    () => ({
-      type: 'FeatureCollection' as const,
-      features: openRoads,
-    }),
-    [openRoads]
-  );
 
   const closedRoadsGeoJSON = useMemo(
     () => ({
@@ -283,7 +257,7 @@ export const MapView: React.FC<MapViewProps> = ({ region, simulation }) => {
   );
 
   return (
-    <div className="flex-1 h-full relative bg-[#ECEEE9] overflow-hidden">
+    <div className="flex-1 h-full relative bg-[#F5F5F7] overflow-hidden">
       <MapContainer
         center={[centerLat, centerLon]}
         zoom={14}
@@ -308,37 +282,22 @@ export const MapView: React.FC<MapViewProps> = ({ region, simulation }) => {
 
         <MapController bbox={region?.bbox} />
 
-        {/* Layer 1: Base roads (#9AA4AF, thin, 0.55 opacity) */}
-        {openRoads.length > 0 && (
-          <GeoJSON
-            key={`open-roads-${openRoads.length}`}
-            data={openRoadsGeoJSON}
-            pane="roadsPane"
-            style={() => ({
-              color: '#9AA4AF',
-              weight: 1.1,
-              opacity: 0.55,
-              renderer: canvasRenderer,
-            })}
-          />
-        )}
-
-        {/* Layer 2: Closed roads (#D92D20, weight 3, opacity 1) */}
+        {/* Closed roads only (red, weight 3) */}
         {closedRoads.length > 0 && (
           <GeoJSON
             key={`closed-roads-${closedRoads.length}-${simulation?.inputs_effective?.rain_mm_hr}`}
             data={closedRoadsGeoJSON}
             pane="closedRoadsPane"
             style={() => ({
-              color: '#D92D20',
+              color: '#D70015',
               weight: 3,
-              opacity: 1,
+              opacity: 0.95,
               renderer: canvasRenderer,
             })}
           />
         )}
 
-        {/* Layer 3: Reroute lines (#2F7D4F, weight 3) */}
+        {/* Reroute lines (green, weight 3) */}
         {simulation?.cascade.zones.map((zone) => {
           if (zone.status !== 'REROUTED' || !zone.route?.coordinates) {
             return null;
@@ -352,7 +311,7 @@ export const MapView: React.FC<MapViewProps> = ({ region, simulation }) => {
               positions={positions}
               pane="reroutePane"
               pathOptions={{
-                color: '#2F7D4F',
+                color: '#248A3D',
                 weight: 3,
                 opacity: 0.95,
               }}
@@ -360,11 +319,11 @@ export const MapView: React.FC<MapViewProps> = ({ region, simulation }) => {
           );
         })}
 
-        {/* Layer 4: Flood circles (#2E90FA, fill opacity 0.18, no stroke) */}
+        {/* Flood circles (radius 20–45 m, fill opacity 0.12, no stroke) */}
         {simulation?.flood.flooded_nodes.map((node, i) => {
           const radiusMeters = Math.min(
-            60,
-            Math.max(25, 25 + node.depth_m * 45)
+            45,
+            Math.max(20, 20 + node.depth_m * 35)
           );
           return (
             <Circle
@@ -374,26 +333,30 @@ export const MapView: React.FC<MapViewProps> = ({ region, simulation }) => {
               pane="floodPane"
               pathOptions={{
                 stroke: false,
-                fillColor: '#2E90FA',
-                fillOpacity: 0.18,
+                fillColor: '#0071E3',
+                fillOpacity: 0.12,
                 renderer: canvasRenderer,
               }}
             />
           );
         })}
 
-        {/* Layer 5: Zone circles (2px stroke in status colour, 12% fill) */}
+        {/* Zones: 10px dot per zone; large population circle ONLY when status !== OK */}
         {region?.zones.map((zone) => {
           const statusObj = simulation?.cascade.zones.find(
             (z) => z.id === zone.id
           );
           const status = statusObj?.status ?? 'OK';
+          const isAffected = status !== 'OK';
 
-          let color = '#2F7D4F'; // Low / OK
+          let color = '#248A3D'; // OK
+          let statusLabel = 'Normal';
           if (status === 'REROUTED') {
-            color = '#B7791F'; // Moderate / REROUTED
+            color = '#B25000';
+            statusLabel = 'Rerouted';
           } else if (status === 'CUT_OFF') {
-            color = '#B42318'; // Severe / CUT_OFF
+            color = '#D70015';
+            statusLabel = 'Cut off';
           }
 
           const radius = Math.round(
@@ -401,110 +364,95 @@ export const MapView: React.FC<MapViewProps> = ({ region, simulation }) => {
           );
 
           return (
-            <Circle
-              key={zone.id}
-              center={[zone.lat, zone.lon]}
-              radius={radius * 12}
-              pane="zonesPane"
-              pathOptions={{
-                color,
-                fillColor: color,
-                fillOpacity: 0.12,
-                weight: 2,
-              }}
-            >
-              <Tooltip direction="top">
-                <div className="font-semibold text-[11px] text-[var(--color-ink)]">
-                  {zone.name}
-                </div>
-                <div className="text-[11px] text-[var(--color-ink-secondary)]">
-                  Pop.{' '}
-                  <span className="font-numeric text-[var(--color-ink)]">
-                    {zone.population.toLocaleString()}
-                  </span>{' '}
-                  / Status:{' '}
-                  <span className="font-semibold" style={{ color }}>
-                    {status}
-                  </span>
-                </div>
-                {statusObj?.extra_km ? (
-                  <div className="text-[10px] font-numeric text-[var(--color-moderate)] font-medium">
-                    +{statusObj.extra_km.toFixed(1)} km detour
+            <React.Fragment key={zone.id}>
+              {isAffected && (
+                <Circle
+                  center={[zone.lat, zone.lon]}
+                  radius={radius * 12}
+                  pane="zonesPane"
+                  interactive={false}
+                  pathOptions={{
+                    color,
+                    fillColor: color,
+                    fillOpacity: 0.1,
+                    weight: 1.5,
+                  }}
+                />
+              )}
+              <Marker
+                position={[zone.lat, zone.lon]}
+                icon={createZoneDotIcon(color)}
+                pane="zonesPane"
+              >
+                <Tooltip direction="top" offset={[0, -6]}>
+                  <div className="font-medium text-[12px] text-[var(--color-ink)]">
+                    {zone.name}
                   </div>
-                ) : null}
-              </Tooltip>
-            </Circle>
+                  <div className="text-[12px] text-[var(--color-ink-secondary)] tabular-nums">
+                    {zone.population.toLocaleString()} residents ·{' '}
+                    <span className="font-medium" style={{ color }}>
+                      {statusLabel}
+                    </span>
+                  </div>
+                  {statusObj?.extra_km ? (
+                    <div className="text-[12px] tabular-nums text-[var(--color-moderate)]">
+                      +{statusObj.extra_km.toFixed(1)} km detour
+                    </div>
+                  ) : null}
+                </Tooltip>
+              </Marker>
+            </React.Fragment>
           );
         })}
 
-        {/* Layer 6: Hospital markers with fixed LABEL_POSITIONS */}
+        {/* Hospital 22px circular "H" markers */}
         <HospitalMarkers
           hospitals={region?.hospitals}
           simulation={simulation}
+          showAllNames={showAllNames}
         />
       </MapContainer>
 
-      {/* Study-area white card (no blur, no pulse) */}
-      <div className="absolute top-3.5 left-3.5 z-[1000] bg-[var(--color-surface)] px-3 py-2 rounded-[8px] border border-[var(--color-border)] shadow-card text-xs space-y-1 max-w-sm pointer-events-none">
-        <div className="flex items-center gap-2">
-          <span className="w-2 h-2 rounded-full bg-[var(--color-accent)] shrink-0" />
-          <span className="font-semibold text-[var(--color-ink)] text-[12px]">
-            Mumbai Study Area (Sion–Kurla–Dharavi–BKC)
-          </span>
-        </div>
-        <div className="text-[11px] text-[var(--color-ink-secondary)] flex items-center gap-2.5">
-          <span>
-            Hospitals{' '}
-            <span className="font-numeric text-[var(--color-ink)]">
-              {region?.hospitals.length ?? 8}
-            </span>
-          </span>
-          <span className="text-[var(--color-border-strong)]">|</span>
-          <span>
-            Shelters{' '}
-            <span className="font-numeric text-[var(--color-ink)]">
-              {region?.shelters.length ?? 8}
-            </span>
-          </span>
-          <span className="text-[var(--color-border-strong)]">|</span>
-          <span>
-            Zones{' '}
-            <span className="font-numeric text-[var(--color-ink)]">
-              {region?.zones.length ?? 10}
-            </span>
-          </span>
-        </div>
+      {/* Small "Show all names" toggle (default off) */}
+      <div className="absolute top-3.5 right-3.5 z-[1000]">
+        <button
+          type="button"
+          onClick={() => setShowAllNames((prev) => !prev)}
+          aria-pressed={showAllNames}
+          className={`min-h-[32px] px-3 text-[12px] font-medium rounded-full border shadow-[0_1px_3px_rgba(0,0,0,0.08)] transition-colors ${
+            showAllNames
+              ? 'bg-[var(--color-accent)] text-white border-[var(--color-accent)]'
+              : 'bg-[var(--color-surface)] text-[var(--color-ink)] border-[var(--color-divider)] hover:bg-[var(--color-bg)]'
+          }`}
+        >
+          Show all names
+        </button>
       </div>
 
-      {/* Active map state white card (no blur) */}
-      {simulation && (
-        <div className="absolute bottom-3.5 left-3.5 z-[1000] bg-[var(--color-surface)] px-3 py-2 rounded-[8px] border border-[var(--color-border)] shadow-card pointer-events-none space-y-1">
-          <div className="section-label">Active map state</div>
-          <div className="flex items-center gap-3 text-[11px] text-[var(--color-ink-secondary)]">
-            <span className="flex items-center gap-1.5">
-              <span
-                className="w-2.5 h-0.5 rounded-full shrink-0"
-                style={{ backgroundColor: 'var(--color-map-closed)' }}
-              />
-              Closed roads{' '}
-              <span className="font-numeric text-[var(--color-ink)]">
-                {closedRoads.length.toLocaleString()}
-              </span>
-            </span>
-            <span className="text-[var(--color-border-strong)]">|</span>
-            <span className="flex items-center gap-1.5">
-              <span
-                className="w-2 h-2 rounded-full shrink-0"
-                style={{ backgroundColor: 'var(--color-map-flood)', opacity: 0.7 }}
-              />
-              Flooded nodes{' '}
-              <span className="font-numeric text-[var(--color-ink)]">
-                {floodedNodesCount.toLocaleString()}
-              </span>
-            </span>
-          </div>
-        </div>
-      )}
+      {/* Single small bottom-left legend chip */}
+      <div className="absolute bottom-3.5 left-3.5 z-[1000] bg-[var(--color-surface)] px-3 py-1.5 rounded-full border border-[var(--color-divider)] shadow-[0_1px_3px_rgba(0,0,0,0.08)] pointer-events-none flex items-center gap-3.5 text-[12px] text-[var(--color-ink)]">
+        <span className="flex items-center gap-1.5 whitespace-nowrap">
+          <span
+            className="w-3 h-[3px] rounded-full shrink-0"
+            style={{ backgroundColor: 'var(--color-map-closed)' }}
+          />
+          Closed road
+        </span>
+        <span className="flex items-center gap-1.5 whitespace-nowrap">
+          <span
+            className="w-2.5 h-2.5 rounded-full shrink-0"
+            style={{ backgroundColor: 'var(--color-severe)' }}
+          />
+          Isolated hospital
+        </span>
+        <span className="flex items-center gap-1.5 whitespace-nowrap">
+          <span
+            className="w-3 h-[3px] rounded-full shrink-0"
+            style={{ backgroundColor: 'var(--color-map-reroute)' }}
+          />
+          Safe route
+        </span>
+      </div>
     </div>
   );
 };

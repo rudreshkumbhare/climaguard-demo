@@ -226,76 +226,72 @@ export const App: React.FC = () => {
 
   return (
     <div className="fixed inset-0 h-full w-full flex flex-col bg-[var(--color-bg)] text-[var(--color-ink)] overflow-hidden font-sans">
-      {/* ── Top Header Bar (56px, flat civic-operations style) ──────────── */}
-      <header className="h-14 bg-[var(--color-surface)] border-b border-[var(--color-border)] px-5 flex items-center justify-between shrink-0 z-20">
-        <div className="flex items-center gap-3.5 min-w-0">
-          <div className="flex items-center gap-2.5 shrink-0">
-            <span
-              className="w-5 h-5 rounded-[4px] bg-[var(--color-accent)] flex items-center justify-center shrink-0"
-              aria-hidden="true"
-            >
-              <svg
-                width="14"
-                height="14"
-                viewBox="0 0 16 16"
-                fill="none"
-                xmlns="http://www.w3.org/2000/svg"
-              >
-                <path
-                  d="M1.5 9.2C3.3 7.2 5.2 7.2 7 9.2C8.8 11.2 10.7 11.2 12.5 9.2C13.3 8.3 13.9 7.8 14.5 7.6"
-                  stroke="#FFFFFF"
-                  strokeWidth="1.6"
-                  strokeLinecap="round"
-                />
-              </svg>
-            </span>
-            <span className="font-semibold tracking-tight text-[var(--color-ink)] text-[15px] leading-none">
-              ClimaGuard AI
-            </span>
-          </div>
+      {/* ── Header (52px, quiet white bar with hairline divider) ────────── */}
+      <header className="h-[52px] bg-[var(--color-surface)] border-b border-[var(--color-divider)] px-5 flex items-center justify-between shrink-0 z-20">
+        <div className="flex items-center gap-3 min-w-0">
           <span
-            className="h-4 w-px bg-[var(--color-border)] shrink-0"
+            className="w-5 h-5 rounded-[5px] bg-[var(--color-accent)] flex items-center justify-center shrink-0"
+            aria-hidden="true"
+          >
+            <svg
+              width="14"
+              height="14"
+              viewBox="0 0 16 16"
+              fill="none"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <path
+                d="M1.5 9.2C3.3 7.2 5.2 7.2 7 9.2C8.8 11.2 10.7 11.2 12.5 9.2C13.3 8.3 13.9 7.8 14.5 7.6"
+                stroke="#FFFFFF"
+                strokeWidth="1.6"
+                strokeLinecap="round"
+              />
+            </svg>
+          </span>
+          <span className="font-semibold tracking-[-0.01em] text-[var(--color-ink)] text-[15px] leading-none shrink-0">
+            ClimaGuard AI
+          </span>
+          <span
+            className="h-3.5 w-px bg-[var(--color-divider)] shrink-0"
             aria-hidden="true"
           />
-          <span className="text-[12px] text-[var(--color-ink-secondary)] truncate">
-            Mumbai multi-hazard flood and cascade simulator
+          <span className="text-[13px] text-[var(--color-ink-secondary)] truncate">
+            Mumbai flood and cascade simulator
           </span>
         </div>
 
         <div className="flex items-center gap-2.5 shrink-0">
-          {/* Flat loading indicator (no pulsing) */}
           {(simLoading || planLoading) && (
-            <div className="flex items-center gap-1.5 text-[11px] font-medium text-[var(--color-accent)] bg-[var(--color-accent-tint)] border border-[var(--color-accent-border)] px-2.5 py-1 rounded-full">
-              <span className="w-1.5 h-1.5 rounded-full bg-[var(--color-accent)]" />
-              <span>Updating...</span>
-            </div>
+            <span className="text-[12px] font-medium text-[var(--color-ink-secondary)]">
+              Updating...
+            </span>
           )}
 
-          {/* Engine Mode Badge */}
+          {/* Status chip */}
           {backendStatus === 'connecting' ? (
-            <span className="text-[11px] font-medium px-2.5 py-1 rounded-full border bg-[var(--color-surface-muted)] text-[var(--color-ink-secondary)] border-[var(--color-border)] flex items-center gap-1.5">
-              <span className="w-1.5 h-1.5 rounded-full bg-[var(--color-ink-hint)]" />
-              Connecting to server...
+            <span className="text-[12px] font-medium px-2.5 py-1 rounded-full bg-[var(--color-bg)] text-[var(--color-ink-secondary)] flex items-center gap-1.5">
+              <span className="w-1.5 h-1.5 rounded-full bg-[var(--color-ink-secondary)]" />
+              Connecting...
             </span>
           ) : backendStatus === 'live' ? (
-            <span className="text-[11px] font-medium px-2.5 py-1 rounded-full border bg-[var(--color-low-tint)] text-[var(--color-low)] border-[var(--color-low-border)] flex items-center gap-1.5">
+            <span className="text-[12px] font-medium px-2.5 py-1 rounded-full bg-[var(--color-low-tint)] text-[var(--color-low)] flex items-center gap-1.5">
               <span className="w-1.5 h-1.5 rounded-full bg-[var(--color-low)]" />
-              Live Backend
+              Live backend
             </span>
           ) : (
-            <span className="text-[11px] font-medium px-2.5 py-1 rounded-full border bg-[var(--color-moderate-tint)] text-[var(--color-moderate)] border-[var(--color-moderate-border)] flex items-center gap-1.5">
+            <span className="text-[12px] font-medium px-2.5 py-1 rounded-full bg-[var(--color-moderate-tint)] text-[var(--color-moderate)] flex items-center gap-1.5">
               <span className="w-1.5 h-1.5 rounded-full bg-[var(--color-moderate)]" />
               Demo mode: cached scenarios
             </span>
           )}
 
-          {/* Weather Source Chip (flat, after click) */}
+          {/* Weather source chip (after click) */}
           {weatherInfo && (
             <span
-              className={`text-[11px] font-medium px-2.5 py-1 rounded-full border flex items-center gap-1.5 ${
+              className={`text-[12px] font-medium px-2.5 py-1 rounded-full flex items-center gap-1.5 ${
                 weatherInfo.source === 'live'
-                  ? 'bg-[var(--color-accent-tint)] text-[var(--color-accent)] border-[var(--color-accent-border)]'
-                  : 'bg-[var(--color-moderate-tint)] text-[var(--color-moderate)] border-[var(--color-moderate-border)]'
+                  ? 'bg-[var(--color-accent-tint)] text-[var(--color-accent)]'
+                  : 'bg-[var(--color-moderate-tint)] text-[var(--color-moderate)]'
               }`}
             >
               <span
@@ -313,16 +309,13 @@ export const App: React.FC = () => {
         </div>
       </header>
 
-      {/* ── Small Error Banner (Never crashes) ─────────────────────────── */}
+      {/* ── Error Banner (never crashes) ────────────────────────────────── */}
       {error && (
         <div
           role="alert"
-          className="bg-[var(--color-severe-tint)] border-b border-[var(--color-severe-border)] text-[var(--color-severe)] px-5 py-1.5 text-xs flex items-center justify-between z-30 shrink-0"
+          className="bg-[var(--color-severe-tint)] border-b border-[var(--color-divider)] text-[var(--color-severe)] px-5 py-2 text-[13px] flex items-center justify-between z-30 shrink-0"
         >
-          <div className="flex items-center gap-2">
-            <span className="font-semibold">Error:</span>
-            <span>{error}</span>
-          </div>
+          <span>{error}</span>
           <button
             type="button"
             onClick={() => setError(null)}
@@ -334,7 +327,7 @@ export const App: React.FC = () => {
         </div>
       )}
 
-      {/* ── Main 3-Column Layout (§7) ──────────────────────────────────── */}
+      {/* ── Main 3-Column Layout ────────────────────────────────────────── */}
       <main className="flex-1 flex overflow-hidden min-h-0 relative">
         {/* Column 1: Left Controls (300px) */}
         <ControlPanel
@@ -355,36 +348,35 @@ export const App: React.FC = () => {
         {/* Column 2: Centre Map (Flexible) */}
         <MapView region={region} simulation={currentSim} />
 
-        {/* Column 3: Right Panel (~420px) */}
-        <aside className="w-[420px] min-w-[420px] max-w-[420px] h-full bg-[var(--color-bg)] border-l border-[var(--color-border)] flex flex-col shrink-0 p-3 gap-2.5 overflow-hidden select-none relative">
-          {/* Threat Gauge */}
-          <ThreatGauge risk={currentSim?.risk} />
+        {/* Column 3: Right Panel (~420px, single clean white surface) */}
+        <aside className="w-[420px] min-w-[420px] max-w-[420px] h-full bg-[var(--color-surface)] border-l border-[var(--color-divider)] flex flex-col shrink-0 px-6 pt-6 pb-4 overflow-hidden select-none">
+          {/* Threat Hero + Single Comparison Bar */}
+          <div className="space-y-4 pb-6 border-b border-[var(--color-divider)] shrink-0">
+            <ThreatGauge risk={currentSim?.risk} />
+            <CompareBar risk={currentSim?.risk} />
+          </div>
 
-          {/* Compare Bar (The money shot) */}
-          <CompareBar risk={currentSim?.risk} />
+          {/* Plain row of four metrics */}
+          <div className="py-6 border-b border-[var(--color-divider)] shrink-0">
+            <MetricCards simulation={currentSim || undefined} />
+          </div>
 
-          {/* Metric Cards */}
-          <MetricCards simulation={currentSim || undefined} />
+          {/* Plan panel fills remaining height with internal scroll */}
+          <div className="flex-1 min-h-0 pt-6 flex flex-col overflow-hidden">
+            <PlanPanel
+              plan={plan || previousPlan.current}
+              loading={planLoading || simLoading}
+              mode={mode}
+              error={planError}
+            />
+          </div>
 
-          {/* Plan Panel (Checklist or message with Rule-based / AI-assisted tag) */}
-          <PlanPanel
-            plan={plan || previousPlan.current}
-            loading={planLoading || simLoading}
-            mode={mode}
-            error={planError}
-          />
+          {/* Disclaimer at bottom of right panel (no footer strip) */}
+          <p className="pt-3 mt-2 border-t border-[var(--color-divider)] text-[12px] text-[var(--color-ink-secondary)] leading-snug shrink-0">
+            Simulation on a cached Mumbai network. Parameters are scenario assumptions.
+          </p>
         </aside>
       </main>
-
-      {/* ── Footer Bar (28px) ──────────────────────────────────────────── */}
-      <footer className="h-7 bg-[var(--color-surface)] border-t border-[var(--color-border)] px-5 flex items-center justify-between text-[11px] text-[var(--color-ink-secondary)] shrink-0 select-none z-20">
-        <div>
-          Simulation on cached Mumbai network. Parameters are scenario assumptions.
-        </div>
-        <div>
-          ClimaGuard AI Prototype / Sion–Kurla–Dharavi–BKC
-        </div>
-      </footer>
     </div>
   );
 };

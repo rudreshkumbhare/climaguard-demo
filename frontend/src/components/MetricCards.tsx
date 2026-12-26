@@ -38,15 +38,14 @@ export const MetricCards: React.FC<MetricCardsProps> = ({ simulation }) => {
   const computeMs = simulation?.compute_ms ?? 0;
 
   return (
-    <div className="bg-[var(--color-surface)] rounded-[8px] p-2.5 border border-[var(--color-border)] shadow-card shrink-0 space-y-2">
-      {/* Single row of 4 metric tiles */}
-      <div className="grid grid-cols-4 gap-1.5">
-        {/* 1. Hospitals isolated */}
-        <div className="bg-[var(--color-bg)] px-2 py-2 rounded-[6px] border border-[var(--color-border)]">
-          <div className="text-[9.5px] font-medium text-[var(--color-ink-secondary)] uppercase tracking-[0.03em] whitespace-nowrap">
+    <div className="space-y-4 shrink-0">
+      {/* Plain row of four numbers with small labels, no boxes */}
+      <div className="grid grid-cols-4 gap-3">
+        <div>
+          <div className="text-[12px] text-[var(--color-ink-secondary)] leading-snug">
             Hospitals
           </div>
-          <div className="font-numeric text-[17px] font-medium leading-tight mt-1">
+          <div className="text-[18px] font-semibold tabular-nums leading-tight mt-0.5">
             <span
               style={{
                 color: hospitalsIsolated > 0 ? 'var(--color-severe)' : 'var(--color-ink)',
@@ -54,18 +53,17 @@ export const MetricCards: React.FC<MetricCardsProps> = ({ simulation }) => {
             >
               {hospitalsIsolated}
             </span>
-            <span className="text-[11px] text-[var(--color-ink-hint)]">
+            <span className="text-[13px] font-normal text-[var(--color-ink-secondary)]">
               /{totalHospitals}
             </span>
           </div>
         </div>
 
-        {/* 2. Zones cut off */}
-        <div className="bg-[var(--color-bg)] px-2 py-2 rounded-[6px] border border-[var(--color-border)]">
-          <div className="text-[9.5px] font-medium text-[var(--color-ink-secondary)] uppercase tracking-[0.03em] whitespace-nowrap">
+        <div>
+          <div className="text-[12px] text-[var(--color-ink-secondary)] leading-snug">
             Zones cut
           </div>
-          <div className="font-numeric text-[17px] font-medium leading-tight mt-1">
+          <div className="text-[18px] font-semibold tabular-nums leading-tight mt-0.5">
             <span
               style={{
                 color: zonesCutOff > 0 ? 'var(--color-severe)' : 'var(--color-ink)',
@@ -73,19 +71,18 @@ export const MetricCards: React.FC<MetricCardsProps> = ({ simulation }) => {
             >
               {zonesCutOff}
             </span>
-            <span className="text-[11px] text-[var(--color-ink-hint)]">
+            <span className="text-[13px] font-normal text-[var(--color-ink-secondary)]">
               /{totalZones}
             </span>
           </div>
         </div>
 
-        {/* 3. Population cut */}
-        <div className="bg-[var(--color-bg)] px-2 py-2 rounded-[6px] border border-[var(--color-border)]">
-          <div className="text-[9.5px] font-medium text-[var(--color-ink-secondary)] uppercase tracking-[0.03em] whitespace-nowrap">
+        <div>
+          <div className="text-[12px] text-[var(--color-ink-secondary)] leading-snug">
             Pop. cut
           </div>
           <div
-            className="font-numeric text-[16px] font-medium leading-tight mt-1 truncate"
+            className="text-[18px] font-semibold tabular-nums leading-tight mt-0.5 truncate"
             style={{
               color: populationIsolated > 0 ? 'var(--color-high)' : 'var(--color-ink)',
             }}
@@ -95,13 +92,12 @@ export const MetricCards: React.FC<MetricCardsProps> = ({ simulation }) => {
           </div>
         </div>
 
-        {/* 4. Roads closed % */}
-        <div className="bg-[var(--color-bg)] px-2 py-2 rounded-[6px] border border-[var(--color-border)]">
-          <div className="text-[9.5px] font-medium text-[var(--color-ink-secondary)] uppercase tracking-[0.03em] whitespace-nowrap">
+        <div>
+          <div className="text-[12px] text-[var(--color-ink-secondary)] leading-snug whitespace-nowrap">
             Roads closed
           </div>
           <div
-            className="font-numeric text-[16px] font-medium leading-tight mt-1"
+            className="text-[18px] font-semibold tabular-nums leading-tight mt-0.5"
             style={{ color: getRoadSeverityColor(roadsClosedPct) }}
           >
             {roadsClosedPct.toFixed(1)}%
@@ -109,20 +105,10 @@ export const MetricCards: React.FC<MetricCardsProps> = ({ simulation }) => {
         </div>
       </div>
 
-      {/* Footer line: avg reroute and compute time */}
-      <div className="flex items-center justify-between text-[11px] text-[var(--color-ink-secondary)] px-1 pt-0.5 border-t border-[var(--color-border)]">
-        <span>
-          Avg reroute{' '}
-          <span className="font-numeric text-[var(--color-ink)]">
-            +{avgExtraKm.toFixed(1)} km
-          </span>
-        </span>
-        <span>
-          Compute{' '}
-          <span className="font-numeric text-[var(--color-ink)]">
-            {computeMs.toFixed(0)} ms
-          </span>
-        </span>
+      {/* Subtle metadata line */}
+      <div className="flex items-center justify-between text-[12px] text-[var(--color-ink-secondary)] tabular-nums">
+        <span>Avg reroute +{avgExtraKm.toFixed(1)} km</span>
+        <span>Compute {computeMs.toFixed(0)} ms</span>
       </div>
     </div>
   );

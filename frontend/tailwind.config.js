@@ -7,11 +7,17 @@ export default {
   theme: {
     extend: {
       fontFamily: {
-        sans: ['"IBM Plex Sans"', 'system-ui', '-apple-system', 'sans-serif'],
-        mono: ['"IBM Plex Mono"', 'ui-monospace', 'SFMono-Regular', 'monospace'],
-      },
-      boxShadow: {
-        card: '0 1px 2px rgba(16, 24, 40, 0.06)',
+        sans: [
+          '-apple-system',
+          'BlinkMacSystemFont',
+          '"SF Pro Text"',
+          '"SF Pro Display"',
+          '"Inter"',
+          'system-ui',
+          '"Segoe UI"',
+          'Roboto',
+          'sans-serif',
+        ],
       },
     },
   },
