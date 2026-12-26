@@ -7,21 +7,20 @@
 :root {
   color-scheme: dark;
 
-  /* Neutral macOS dark surfaces & structure */
-  --color-bg: #1E1E1E;
-  --color-surface: #242426;
-  --color-panel: #2C2C2E;
-  --color-panel-translucent: rgba(44, 44, 46, 0.92);
-  --color-raised: #3A3A3C;
-  --color-segment-active: #636366;
-  --color-divider: #38383A;
-  --color-border-strong: #48484A;
-  --color-track: #48484A;
-  --shadow-popover: 0 8px 30px rgba(0, 0, 0, 0.5);
+  /* OLED-black iOS dark surfaces & structure */
+  --color-bg: #000000;
+  --color-surface: #1C1C1E;
+  --color-panel: #1C1C1E;
+  --color-map-chrome: rgba(28, 28, 30, 0.92);
+  --color-raised: #2C2C2E;
+  --color-segment-active: #48484A;
+  --color-divider: #2C2C2E;
+  --color-track: #3A3A3C;
+  --shadow-popover: 0 8px 30px rgba(0, 0, 0, 0.6);
 
-  /* Neutral ink */
-  --color-ink: #F5F5F7;
-  --color-ink-secondary: #98989D;
+  /* Ink */
+  --color-ink: #F2F2F7;
+  --color-ink-secondary: #8E8E93;
   --color-ink-tertiary: #636366;
 
   /* Accent */
@@ -105,7 +104,7 @@ a:focus-visible {
 }
 
 ::-webkit-scrollbar-thumb {
-  background: var(--color-border-strong);
+  background: var(--color-segment-active);
   border-radius: 3px;
 }
 
@@ -186,17 +185,17 @@ a:focus-visible {
   font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Inter", system-ui, "Segoe UI", Roboto, sans-serif;
 }
 
-/* Neutral dark grey tile filter (tile pane only — never filters overlays/markers) */
+/* Coloured dark tile filter from main (tile pane only — never filters overlays/markers) */
 .leaflet-tile-pane {
-  filter: invert(1) grayscale(1) brightness(0.72) contrast(0.95);
+  filter: invert(1) hue-rotate(180deg) brightness(0.9) contrast(0.9) grayscale(0.4);
 }
 
 /* Dark Leaflet zoom buttons */
 .leaflet-bar a,
 .leaflet-control-zoom a {
-  background-color: var(--color-panel) !important;
+  background-color: var(--color-map-chrome) !important;
   color: var(--color-ink) !important;
-  border-color: var(--color-border-strong) !important;
+  border-color: var(--color-divider) !important;
 }
 
 .leaflet-bar a:hover,
@@ -207,10 +206,10 @@ a:focus-visible {
 
 /* Dark Leaflet attribution box */
 .leaflet-control-attribution {
-  background: var(--color-panel) !important;
+  background: var(--color-map-chrome) !important;
   color: var(--color-ink-secondary) !important;
-  border-top: 1px solid var(--color-border-strong);
-  border-left: 1px solid var(--color-border-strong);
+  border-top: 1px solid var(--color-divider);
+  border-left: 1px solid var(--color-divider);
   font-size: 11px !important;
   padding: 2px 6px !important;
   border-top-left-radius: 6px;
@@ -227,9 +226,9 @@ a:focus-visible {
 
 /* Dark tooltips and popovers */
 .leaflet-tooltip {
-  background: var(--color-panel) !important;
+  background: var(--color-raised) !important;
   color: var(--color-ink) !important;
-  border: 1px solid var(--color-border-strong) !important;
+  border: 1px solid var(--color-divider) !important;
   border-radius: 8px !important;
   box-shadow: var(--shadow-popover) !important;
   padding: 6px 10px !important;
@@ -237,19 +236,19 @@ a:focus-visible {
 }
 
 .leaflet-tooltip-top::before {
-  border-top-color: var(--color-panel) !important;
+  border-top-color: var(--color-raised) !important;
 }
 
 .leaflet-popup-content-wrapper {
-  background: var(--color-panel) !important;
+  background: var(--color-raised) !important;
   color: var(--color-ink) !important;
-  border: 1px solid var(--color-border-strong) !important;
+  border: 1px solid var(--color-divider) !important;
   border-radius: 10px !important;
   box-shadow: var(--shadow-popover) !important;
 }
 
 .leaflet-popup-tip {
-  background: var(--color-panel) !important;
+  background: var(--color-raised) !important;
 }
 
 .leaflet-popup-close-button {
@@ -308,10 +307,10 @@ a:focus-visible {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  background: var(--color-panel-translucent);
+  background: var(--color-map-chrome);
   padding: 3px 8px;
   border-radius: 9999px;
-  border: 1px solid var(--color-border-strong);
+  border: 1px solid var(--color-divider);
   box-shadow: var(--shadow-popover);
   font-size: 12px;
   white-space: nowrap;

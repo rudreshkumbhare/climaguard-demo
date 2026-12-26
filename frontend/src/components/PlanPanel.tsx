@@ -143,7 +143,7 @@ export const PlanPanel: React.FC<PlanPanelProps> = ({
               <div className="text-[14px] font-semibold text-[var(--color-ink)]">
                 {plan.zone}
               </div>
-              <p className="text-[14px] text-[var(--color-ink)] leading-relaxed bg-[var(--color-panel)] border-l-2 border-[var(--color-accent)] rounded-r-[8px] px-3.5 py-3">
+              <p className="text-[14px] text-[var(--color-ink)] leading-relaxed bg-[var(--color-raised)] border-l-2 border-[var(--color-accent)] rounded-r-[8px] px-3.5 py-3">
                 {plan.message.replace(/^[\u26A0-\u26FF\u{1F300}-\u{1FAFF}\uFE0F]+\s*/u, '')}
               </p>
             </div>

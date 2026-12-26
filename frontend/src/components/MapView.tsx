@@ -231,22 +231,33 @@ export const MapView: React.FC<MapViewProps> = ({ region, simulation }) => {
 
   const canvasRenderer = useMemo(() => L.canvas({ padding: 0.5 }), []);
 
-  // Use region.roads strictly to look up closed road geometry — do not render base road network
+  // Separate base roads from closed roads using properties.id
   const closedSet = useMemo(
     () => new Set(simulation?.flood?.closed_edge_ids || []),
     [simulation?.flood?.closed_edge_ids]
   );
 
-  const closedRoads = useMemo(() => {
-    if (!region?.roads?.features || closedSet.size === 0) return [];
+  const { openRoads, closedRoads } = useMemo(() => {
+    if (!region?.roads?.features) return { openRoads: [], closedRoads: [] };
+    const open: any[] = [];
     const closed: any[] = [];
     for (const f of region.roads.features) {
       if (closedSet.has(f.properties?.id)) {
         closed.push(f);
+      } else {
+        open.push(f);
       }
     }
-    return closed;
+    return { openRoads: open, closedRoads: closed };
   }, [region?.roads?.features, closedSet]);
+
+  const openRoadsGeoJSON = useMemo(
+    () => ({
+      type: 'FeatureCollection' as const,
+      features: openRoads,
+    }),
+    [openRoads]
+  );
 
   const closedRoadsGeoJSON = useMemo(
     () => ({
@@ -282,7 +293,22 @@ export const MapView: React.FC<MapViewProps> = ({ region, simulation }) => {
 
         <MapController bbox={region?.bbox} />
 
-        {/* Closed roads only (#FF453A, weight 3) */}
+        {/* Quiet base road network (#94A3B8, weight 0.8, opacity 0.35) */}
+        {openRoads.length > 0 && (
+          <GeoJSON
+            key={`open-roads-${openRoads.length}`}
+            data={openRoadsGeoJSON}
+            pane="roadsPane"
+            style={() => ({
+              color: '#94A3B8',
+              weight: 0.8,
+              opacity: 0.35,
+              renderer: canvasRenderer,
+            })}
+          />
+        )}
+
+        {/* Closed roads (#FF453A, weight 3) */}
         {closedRoads.length > 0 && (
           <GeoJSON
             key={`closed-roads-${closedRoads.length}-${simulation?.inputs_effective?.rain_mm_hr}`}
@@ -421,8 +447,8 @@ export const MapView: React.FC<MapViewProps> = ({ region, simulation }) => {
           aria-pressed={showAllNames}
           className={`min-h-[32px] px-3 text-[12px] font-medium rounded-full border shadow-[var(--shadow-popover)] transition-colors ${
             showAllNames
-              ? 'bg-[var(--color-accent)] text-[var(--color-ink)] border-[var(--color-accent)]'
-              : 'bg-[var(--color-panel-translucent)] text-[var(--color-ink)] border-[var(--color-border-strong)] hover:bg-[var(--color-raised)]'
+              ? 'bg-[var(--color-accent)] text-white border-[var(--color-accent)]'
+              : 'bg-[var(--color-map-chrome)] text-[var(--color-ink)] border-[var(--color-divider)] hover:bg-[var(--color-raised)]'
           }`}
         >
           Show all names
@@ -430,7 +456,7 @@ export const MapView: React.FC<MapViewProps> = ({ region, simulation }) => {
       </div>
 
       {/* Single small bottom-left legend chip */}
-      <div className="absolute bottom-3.5 left-3.5 z-[1000] bg-[var(--color-panel-translucent)] px-3 py-1.5 rounded-full border border-[var(--color-border-strong)] shadow-[var(--shadow-popover)] pointer-events-none flex items-center gap-3.5 text-[12px] text-[var(--color-ink)]">
+      <div className="absolute bottom-3.5 left-3.5 z-[1000] bg-[var(--color-map-chrome)] px-3 py-1.5 rounded-full border border-[var(--color-divider)] shadow-[var(--shadow-popover)] pointer-events-none flex items-center gap-3.5 text-[12px] text-[var(--color-ink)]">
         <span className="flex items-center gap-1.5 whitespace-nowrap">
           <span
             className="w-3 h-[3px] rounded-full shrink-0"
