@@ -17,6 +17,84 @@ interface ControlPanelProps {
   weatherSource?: 'live' | 'cache' | null;
 }
 
+interface SliderRowProps {
+  id: string;
+  label: string;
+  valueText: string;
+  min: number;
+  max: number;
+  step: number;
+  value: number;
+  minLabel: string;
+  midLabel: string;
+  maxLabel: string;
+  onChange: (value: number) => void;
+  highlightValue?: boolean;
+}
+
+const SliderRow: React.FC<SliderRowProps> = ({
+  id,
+  label,
+  valueText,
+  min,
+  max,
+  step,
+  value,
+  minLabel,
+  midLabel,
+  maxLabel,
+  onChange,
+  highlightValue = false,
+}) => {
+  const pct = max > min ? Math.min(100, Math.max(0, ((value - min) / (max - min)) * 100)) : 0;
+
+  return (
+    <div className="space-y-0.5">
+      <div className="flex items-baseline justify-between gap-2">
+        <label
+          htmlFor={id}
+          className="text-[12px] font-medium text-[var(--color-ink)]"
+        >
+          {label}
+        </label>
+        <span
+          className={`font-numeric text-[12px] font-medium ${
+            highlightValue ? 'text-[var(--color-moderate)]' : 'text-[var(--color-ink)]'
+          }`}
+        >
+          {valueText}
+        </span>
+      </div>
+
+      {/* Thin 4px track #DDE1E5 with solid filled teal part behind transparent range input */}
+      <div className="relative h-4 flex items-center">
+        <div className="w-full h-1 rounded-full bg-[var(--color-border)] overflow-hidden pointer-events-none">
+          <div
+            className="h-full bg-[var(--color-accent)] rounded-full"
+            style={{ width: `${pct}%` }}
+          />
+        </div>
+        <input
+          id={id}
+          type="range"
+          min={min}
+          max={max}
+          step={step}
+          value={value}
+          onChange={(e) => onChange(parseFloat(e.target.value))}
+          className="cg-slider"
+        />
+      </div>
+
+      <div className="flex justify-between font-numeric text-[10px] text-[var(--color-ink-hint)] leading-none">
+        <span>{minLabel}</span>
+        <span>{midLabel}</span>
+        <span>{maxLabel}</span>
+      </div>
+    </div>
+  );
+};
+
 export const ControlPanel: React.FC<ControlPanelProps> = ({
   params,
   onChangeParams,
@@ -39,32 +117,38 @@ export const ControlPanel: React.FC<ControlPanelProps> = ({
   };
 
   return (
-    <aside className="w-[300px] min-w-[300px] max-w-[300px] h-full bg-dark-800 border-r border-dark-600 flex flex-col shrink-0 select-none overflow-y-auto">
-      <div className="px-3.5 py-3 space-y-3">
-        {/* Header & Mode Switch */}
+    <aside className="w-[300px] min-w-[300px] max-w-[300px] h-full bg-[var(--color-surface)] border-r border-[var(--color-border)] flex flex-col shrink-0 select-none overflow-y-auto">
+      <div className="px-4 py-3.5 space-y-4">
+        {/* Operation mode segmented control */}
         <div>
-          <div className="text-[10px] font-semibold text-gray-400 uppercase tracking-wider mb-1.5">
-            Operation Mode
-          </div>
-          <div className="grid grid-cols-2 p-0.5 bg-dark-900 rounded-lg border border-dark-700">
+          <div className="section-label mb-2">Operation mode</div>
+          <div
+            role="tablist"
+            aria-label="Operation mode"
+            className="grid grid-cols-2 p-1 bg-[var(--color-surface-muted)] rounded-[8px] border border-[var(--color-border)] gap-1"
+          >
             <button
               type="button"
+              role="tab"
+              aria-selected={mode === 'authority'}
               onClick={() => onChangeMode('authority')}
-              className={`py-1 text-xs font-semibold rounded-md transition-all ${
+              className={`min-h-[36px] px-2 text-[12px] font-medium rounded-[6px] transition-colors ${
                 mode === 'authority'
-                  ? 'bg-sky-600 text-white shadow-sm'
-                  : 'text-gray-400 hover:text-gray-200'
+                  ? 'bg-[var(--color-surface)] text-[var(--color-accent)] font-semibold shadow-card'
+                  : 'text-[var(--color-ink-secondary)] hover:text-[var(--color-ink)]'
               }`}
             >
               Authority
             </button>
             <button
               type="button"
+              role="tab"
+              aria-selected={mode === 'citizen'}
               onClick={() => onChangeMode('citizen')}
-              className={`py-1 text-xs font-semibold rounded-md transition-all ${
+              className={`min-h-[36px] px-2 text-[12px] font-medium rounded-[6px] transition-colors ${
                 mode === 'citizen'
-                  ? 'bg-sky-600 text-white shadow-sm'
-                  : 'text-gray-400 hover:text-gray-200'
+                  ? 'bg-[var(--color-surface)] text-[var(--color-accent)] font-semibold shadow-card'
+                  : 'text-[var(--color-ink-secondary)] hover:text-[var(--color-ink)]'
               }`}
             >
               Citizen
@@ -74,23 +158,20 @@ export const ControlPanel: React.FC<ControlPanelProps> = ({
 
         {/* Zone Selector (Citizen Mode only) */}
         {mode === 'citizen' && (
-          <div className="bg-dark-900/60 p-2.5 rounded-lg border border-dark-700/80 space-y-1">
-            <label
-              htmlFor="zone-select"
-              className="block text-[10px] font-semibold text-sky-400 uppercase tracking-wide"
-            >
-              Select Citizen Zone
+          <div className="space-y-1.5">
+            <label htmlFor="zone-select" className="section-label block">
+              Citizen zone
             </label>
             <select
               id="zone-select"
               value={selectedZone}
               onChange={(e) => onChangeZone(e.target.value)}
-              className="w-full bg-dark-800 border border-dark-600 rounded-md px-2 py-1 text-xs text-white focus:outline-none focus:border-sky-500"
+              className="w-full min-h-[36px] bg-[var(--color-surface)] border border-[var(--color-border-strong)] rounded-[8px] px-2.5 text-[12px] font-medium text-[var(--color-ink)]"
             >
               {zones.length > 0 ? (
                 zones.map((z) => (
                   <option key={z.id} value={z.id}>
-                    {z.name} (Pop: {(z.population / 1000).toFixed(0)}k)
+                    {z.name} (Pop. {z.population.toLocaleString()})
                   </option>
                 ))
               ) : (
@@ -104,55 +185,74 @@ export const ControlPanel: React.FC<ControlPanelProps> = ({
           </div>
         )}
 
-        {/* Scenario Presets */}
+        {/* Scenarios as three selectable radio rows */}
         <div>
-          <div className="text-[10px] font-semibold text-gray-400 uppercase tracking-wider mb-1.5">
-            Scenarios
-          </div>
-          <div className="grid grid-cols-1 gap-1">
+          <div className="section-label mb-2">Scenarios</div>
+          <div className="space-y-1.5" role="radiogroup" aria-label="Scenarios">
             {Object.keys(presetsData).map((presetName) => {
               const isSelected = activePreset === presetName;
               return (
                 <button
                   key={presetName}
                   type="button"
+                  role="radio"
+                  aria-checked={isSelected}
                   onClick={() => onSelectPreset(presetName)}
-                  className={`px-2.5 py-1.5 text-xs font-medium rounded-lg text-left transition-all border ${
+                  className={`w-full min-h-[36px] px-3 py-1.5 text-[12px] rounded-[8px] text-left border flex items-center gap-2.5 transition-colors ${
                     isSelected
-                      ? 'bg-sky-950/80 text-sky-200 border-sky-600'
-                      : 'bg-dark-900/70 text-gray-300 border-dark-700 hover:border-dark-600 hover:bg-dark-700/50'
+                      ? 'bg-[var(--color-accent-tint)] border-[var(--color-accent)] text-[var(--color-ink)] font-semibold'
+                      : 'bg-[var(--color-surface)] border-[var(--color-border)] text-[var(--color-ink)] font-medium hover:bg-[var(--color-bg)]'
                   }`}
                 >
-                  <div className="flex items-center justify-between">
-                    <span className="font-semibold">{presetName}</span>
+                  <span
+                    className={`w-3.5 h-3.5 rounded-full border flex items-center justify-center shrink-0 ${
+                      isSelected
+                        ? 'border-[var(--color-accent)] bg-[var(--color-surface)]'
+                        : 'border-[var(--color-border-strong)] bg-[var(--color-surface)]'
+                    }`}
+                    aria-hidden="true"
+                  >
                     {isSelected && (
-                      <span className="w-1.5 h-1.5 rounded-full bg-sky-400 shadow-[0_0_6px_#38bdf8]" />
+                      <span className="w-2 h-2 rounded-full bg-[var(--color-accent)]" />
                     )}
-                  </div>
+                  </span>
+                  <span className="truncate">{presetName}</span>
                 </button>
               );
             })}
           </div>
         </div>
 
-        {/* Live Weather Button */}
+        {/* Use live weather secondary outline button */}
         <div className="space-y-1.5">
           <button
             type="button"
             onClick={onFetchLiveWeather}
             disabled={liveWeatherLoading}
-            className="w-full py-1.5 px-2.5 text-xs font-semibold rounded-lg bg-dark-700 hover:bg-dark-600 border border-dark-600 text-sky-300 flex items-center justify-center gap-1.5 transition-all disabled:opacity-50"
+            className="w-full min-h-[36px] px-3 text-[12px] font-medium rounded-[8px] bg-[var(--color-surface)] hover:bg-[var(--color-bg)] border border-[var(--color-border-strong)] text-[var(--color-accent)] flex items-center justify-center gap-2 transition-colors disabled:opacity-50"
           >
-            <span>☁️</span>
-            {liveWeatherLoading ? 'Fetching Live Data…' : 'Use live weather'}
+            <svg
+              width="14"
+              height="14"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.8"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z" />
+            </svg>
+            {liveWeatherLoading ? 'Fetching weather...' : 'Use live weather'}
           </button>
           {weatherSource && (
-            <div className="flex items-center justify-center">
+            <div className="flex justify-center">
               <span
-                className={`text-[10px] font-medium px-2 py-0.5 rounded border text-center leading-tight ${
+                className={`text-[11px] font-medium px-2.5 py-0.5 rounded-[6px] border text-center leading-tight ${
                   weatherSource === 'live'
-                    ? 'bg-emerald-950/70 text-emerald-300 border-emerald-700/70'
-                    : 'bg-amber-950/70 text-amber-300 border-amber-700/70'
+                    ? 'bg-[var(--color-low-tint)] text-[var(--color-low)] border-[var(--color-low-border)]'
+                    : 'bg-[var(--color-moderate-tint)] text-[var(--color-moderate)] border-[var(--color-moderate-border)]'
                 }`}
               >
                 {weatherSource === 'live'
@@ -163,138 +263,91 @@ export const ControlPanel: React.FC<ControlPanelProps> = ({
           )}
         </div>
 
-        {/* Primary Hazard Sliders */}
-        <div className="space-y-2.5 pt-2 border-t border-dark-700">
-          <div className="text-[10px] font-semibold text-gray-400 uppercase tracking-wider">
-            Primary Hazards
-          </div>
+        {/* Primary Hazards */}
+        <div className="space-y-3 pt-3 border-t border-[var(--color-border)]">
+          <div className="section-label">Primary hazards</div>
 
-          {/* Rain */}
-          <div className="space-y-0.5">
-            <div className="flex justify-between text-xs">
-              <span className="text-gray-300 text-[11px]">Rainfall</span>
-              <span className="font-semibold text-white text-[11px]">
-                {params.rain_mm_hr} <span className="text-gray-400 font-normal">mm/hr</span>
-              </span>
-            </div>
-            <input
-              type="range"
-              min="0"
-              max="150"
-              step="1"
-              value={params.rain_mm_hr}
-              onChange={(e) => updateField('rain_mm_hr', parseFloat(e.target.value))}
-              className="w-full"
-            />
-            <div className="flex justify-between text-[9px] text-gray-500">
-              <span>0</span>
-              <span>75</span>
-              <span>150</span>
-            </div>
-          </div>
+          <SliderRow
+            id="slider-rain"
+            label="Rainfall"
+            valueText={`${params.rain_mm_hr} mm/hr`}
+            min={0}
+            max={150}
+            step={1}
+            value={params.rain_mm_hr}
+            minLabel="0"
+            midLabel="75"
+            maxLabel="150"
+            onChange={(v) => updateField('rain_mm_hr', v)}
+          />
 
-          {/* Storm Surge */}
-          <div className="space-y-0.5">
-            <div className="flex justify-between text-xs">
-              <span className="text-gray-300 text-[11px]">Storm Surge</span>
-              <span className="font-semibold text-white text-[11px]">
-                {params.surge_m.toFixed(1)} <span className="text-gray-400 font-normal">m</span>
-              </span>
-            </div>
-            <input
-              type="range"
-              min="0"
-              max="3"
-              step="0.1"
-              value={params.surge_m}
-              onChange={(e) => updateField('surge_m', parseFloat(e.target.value))}
-              className="w-full"
-            />
-            <div className="flex justify-between text-[9px] text-gray-500">
-              <span>0.0m</span>
-              <span>1.5m</span>
-              <span>3.0m</span>
-            </div>
-          </div>
+          <SliderRow
+            id="slider-surge"
+            label="Storm surge"
+            valueText={`${params.surge_m.toFixed(1)} m`}
+            min={0}
+            max={3}
+            step={0.1}
+            value={params.surge_m}
+            minLabel="0.0 m"
+            midLabel="1.5 m"
+            maxLabel="3.0 m"
+            onChange={(v) => updateField('surge_m', v)}
+          />
 
-          {/* High Tide */}
-          <div className="space-y-0.5">
-            <div className="flex justify-between text-xs">
-              <span className="text-gray-300 text-[11px]">Astronomical Tide</span>
-              <span className="font-semibold text-white text-[11px]">
-                {params.tide_m.toFixed(1)} <span className="text-gray-400 font-normal">m</span>
-              </span>
-            </div>
-            <input
-              type="range"
-              min="0"
-              max="3"
-              step="0.1"
-              value={params.tide_m}
-              onChange={(e) => updateField('tide_m', parseFloat(e.target.value))}
-              className="w-full"
-            />
-            <div className="flex justify-between text-[9px] text-gray-500">
-              <span>0.0m</span>
-              <span>1.5m</span>
-              <span>3.0m</span>
-            </div>
-          </div>
+          <SliderRow
+            id="slider-tide"
+            label="Astronomical tide"
+            valueText={`${params.tide_m.toFixed(1)} m`}
+            min={0}
+            max={3}
+            step={0.1}
+            value={params.tide_m}
+            minLabel="0.0 m"
+            midLabel="1.5 m"
+            maxLabel="3.0 m"
+            onChange={(v) => updateField('tide_m', v)}
+          />
         </div>
 
-        {/* What-If Scenarios Sliders */}
-        <div className="space-y-2.5 pt-2 border-t border-dark-700">
-          <div className="text-[10px] font-semibold text-amber-400/90 uppercase tracking-wider">
-            What-If Stressors
+        {/* What-If Stressors */}
+        <div className="space-y-3 pt-3 border-t border-[var(--color-border)]">
+          <div
+            className="section-label"
+            style={{ color: 'var(--color-moderate)' }}
+          >
+            What-if stressors
           </div>
 
-          {/* Rain Increase % */}
-          <div className="space-y-0.5">
-            <div className="flex justify-between text-xs">
-              <span className="text-gray-300 text-[11px]">Rain Increase</span>
-              <span className="font-semibold text-amber-400 text-[11px]">
-                +{params.rain_increase_pct}%
-              </span>
-            </div>
-            <input
-              type="range"
-              min="0"
-              max="50"
-              step="1"
-              value={params.rain_increase_pct}
-              onChange={(e) => updateField('rain_increase_pct', parseFloat(e.target.value))}
-              className="w-full accent-amber-500"
-            />
-            <div className="flex justify-between text-[9px] text-gray-500">
-              <span>+0%</span>
-              <span>+25%</span>
-              <span>+50%</span>
-            </div>
-          </div>
+          <SliderRow
+            id="slider-rain-inc"
+            label="Rain increase"
+            valueText={`+${params.rain_increase_pct}%`}
+            min={0}
+            max={50}
+            step={1}
+            value={params.rain_increase_pct}
+            minLabel="+0%"
+            midLabel="+25%"
+            maxLabel="+50%"
+            onChange={(v) => updateField('rain_increase_pct', v)}
+            highlightValue={params.rain_increase_pct > 0}
+          />
 
-          {/* Sea Level Rise */}
-          <div className="space-y-0.5">
-            <div className="flex justify-between text-xs">
-              <span className="text-gray-300 text-[11px]">Sea Level Rise</span>
-              <span className="font-semibold text-amber-400 text-[11px]">
-                +{params.sea_level_rise_m.toFixed(1)} m
-              </span>
-            </div>
-            <input
-              type="range"
-              min="0"
-              max="2"
-              step="0.1"
-              value={params.sea_level_rise_m}
-              onChange={(e) => updateField('sea_level_rise_m', parseFloat(e.target.value))}
-              className="w-full accent-amber-500"
-            />
-            <div className="flex justify-between text-[9px] text-gray-500">
-              <span>+0.0m</span>
-              <span>+1.0m</span>
-              <span>+2.0m</span>
-            </div>
-          </div>
+          <SliderRow
+            id="slider-slr"
+            label="Sea level rise"
+            valueText={`+${params.sea_level_rise_m.toFixed(1)} m`}
+            min={0}
+            max={2}
+            step={0.1}
+            value={params.sea_level_rise_m}
+            minLabel="+0.0 m"
+            midLabel="+1.0 m"
+            maxLabel="+2.0 m"
+            onChange={(v) => updateField('sea_level_rise_m', v)}
+            highlightValue={params.sea_level_rise_m > 0}
+          />
         </div>
       </div>
     </aside>

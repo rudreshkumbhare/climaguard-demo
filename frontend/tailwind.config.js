@@ -6,15 +6,14 @@ export default {
   ],
   theme: {
     extend: {
-      colors: {
-        dark: {
-          900: '#0d1117',
-          800: '#161b22',
-          700: '#21262d',
-          600: '#30363d',
-        }
-      }
+      fontFamily: {
+        sans: ['"IBM Plex Sans"', 'system-ui', '-apple-system', 'sans-serif'],
+        mono: ['"IBM Plex Mono"', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+      },
+      boxShadow: {
+        card: '0 1px 2px rgba(16, 24, 40, 0.06)',
+      },
     },
   },
   plugins: [],
-}
+};
